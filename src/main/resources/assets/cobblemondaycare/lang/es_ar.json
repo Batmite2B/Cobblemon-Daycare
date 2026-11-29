@@ -231,7 +231,7 @@
   "gui.cobblemondaycare.help.inheritance_step_3": "3. Vuelve a criar",
   "gui.cobblemondaycare.help.inheritance_caption_1": "Hay 6 %s, uno por atributo. Dale el objeto a uno de los Pokémon. Su IV en ese atributo será el mínimo de la cría.",
   "gui.cobblemondaycare.help.inheritance_caption_2": "Si una cría tiene un IV más alto, úsala para criar y equípale el objeto recio correspondiente para fijar el nuevo IV mínimo.",
-  "gui.cobblemondaycare.help.inheritance_caption_3": "El mínimo depende de la pareja y sus objetos. Si quitas el objeto recio, deja de garantizar ese IV.",
+  "gui.cobblemondaycare.help.inheritance_caption_3": "La cría transmite sus IVs mínimos aunque no lleve un objeto recio.",
   "gui.cobblemondaycare.help.inheritance_parent_value": "PS 12",
   "gui.cobblemondaycare.help.inheritance_child_value": "IV mín. 12",
   "gui.cobblemondaycare.help.inheritance_example_from": "IV mínimo",
