@@ -1,6 +1,7 @@
 package bat.cobblemondaycare.item;
 
 import bat.cobblemondaycare.nursery.model.GeneratedEggData;
+import bat.cobblemondaycare.nursery.model.InheritedIvMinimums;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.abilities.Abilities;
@@ -89,6 +90,7 @@ public final class NurseryEggHatchingService {
         applyAbility(pokemon, eggData);
         applyBall(pokemon, eggData);
         applyIvs(pokemon, eggData);
+        InheritedIvMinimums.writeToPersistentData(pokemon.getPersistentData(), eggData.ivMinimums());
         applyMoveset(pokemon, eggData);
         pokemon.setShiny(eggData.shiny());
         pokemon.validateMoveset(true);
