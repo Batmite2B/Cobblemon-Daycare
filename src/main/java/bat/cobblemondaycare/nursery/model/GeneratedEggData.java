@@ -14,8 +14,18 @@ public record GeneratedEggData(
     String inheritedBallId,
     List<String> inheritedMoveIds,
     Map<String, Integer> ivs,
-    boolean shiny
+    boolean shiny,
+    Map<String, Integer> ivMinimums
 ) {
+    public GeneratedEggData {
+        ivMinimums = InheritedIvMinimums.normalized(ivMinimums);
+    }
+
+    public GeneratedEggData(String species, String form, String nature, String ability, String ball,
+                            List<String> moves, Map<String, Integer> ivs, boolean shiny) {
+        this(species, form, nature, ability, ball, moves, ivs, shiny, Map.of());
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("child_species_id", childSpeciesId);
@@ -35,6 +45,9 @@ public record GeneratedEggData(
             ivTag.putInt(entry.getKey(), entry.getValue());
         }
         tag.put("ivs", ivTag);
+        if (!ivMinimums.isEmpty()) {
+            tag.put(InheritedIvMinimums.EGG_KEY, InheritedIvMinimums.save(ivMinimums));
+        }
         return tag;
     }
 
@@ -60,7 +73,8 @@ public record GeneratedEggData(
                 "special_defence", ivTag.getInt("special_defence"),
                 "speed", ivTag.getInt("speed")
             ),
-            tag.getBoolean("shiny")
+            tag.getBoolean("shiny"),
+            InheritedIvMinimums.load(tag.getCompound(InheritedIvMinimums.EGG_KEY))
         );
     }
 }
