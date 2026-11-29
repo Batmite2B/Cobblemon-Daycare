@@ -318,7 +318,7 @@ public final class NurseryNetworking {
             }).orElse(null);
     }
 
-    private static DaycareEggPreviewPayload toEggPreview(GeneratedEggData egg,
+    static DaycareEggPreviewPayload toEggPreview(GeneratedEggData egg,
                                                          ParentSnapshot parentA, ParentSnapshot parentB) {
         if (egg == null) {
             return null;
@@ -333,13 +333,13 @@ public final class NurseryNetworking {
                     : new bat.cobblemondaycare.breeding.service.EggMoveInheritanceService()
                     .resolveInheritedEggMoves(parentA, parentB, egg.childSpeciesId(), egg.childFormId())
                     .stream().distinct().limit(4).toList(),
-            0, 0, 0, 0, 0, 0, // Reserved v3 fields; no per-player minimum.
-            egg.ivs().getOrDefault("hp", 0),
-            egg.ivs().getOrDefault("attack", 0),
-            egg.ivs().getOrDefault("defence", 0),
-            egg.ivs().getOrDefault("special_attack", 0),
-            egg.ivs().getOrDefault("special_defence", 0),
-            egg.ivs().getOrDefault("speed", 0)
+            egg.ivMinimums().getOrDefault("hp", 0),
+            egg.ivMinimums().getOrDefault("attack", 0),
+            egg.ivMinimums().getOrDefault("defence", 0),
+            egg.ivMinimums().getOrDefault("special_attack", 0),
+            egg.ivMinimums().getOrDefault("special_defence", 0),
+            egg.ivMinimums().getOrDefault("speed", 0),
+            0, 0, 0, 0, 0, 0 // Keep the existing packet shape without revealing the roll.
         );
     }
 

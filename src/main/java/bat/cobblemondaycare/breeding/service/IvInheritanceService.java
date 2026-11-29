@@ -2,6 +2,7 @@ package bat.cobblemondaycare.breeding.service;
 
 import bat.cobblemondaycare.nursery.model.BreedingItemSnapshot;
 import bat.cobblemondaycare.nursery.model.ParentSnapshot;
+import bat.cobblemondaycare.nursery.model.InheritedIvMinimums;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -10,18 +11,17 @@ import java.util.Map;
 import java.util.Random;
 
 public final class IvInheritanceService {
-    private static final List<String> STAT_ORDER = List.of(
-        "hp",
-        "attack",
-        "defence",
-        "special_attack",
-        "special_defence",
-        "speed"
-    );
+    private static final List<String> STAT_ORDER = InheritedIvMinimums.STATS;
 
     public Map<String, Integer> generateInheritedIvs(ParentSnapshot a, ParentSnapshot b,
                                                      BreedingItemSnapshot itemA, BreedingItemSnapshot itemB,
                                                      long seed) {
+        return roll(a, b, itemA, itemB, seed).ivs();
+    }
+
+    Result roll(ParentSnapshot a, ParentSnapshot b, BreedingItemSnapshot itemA, BreedingItemSnapshot itemB,
+                long seed) {
+        Map<String, Integer> minimums = guaranteedMinimums(a, b, itemA, itemB);
         Random random = new Random(seed);
         Map<String, Integer> result = new LinkedHashMap<>();
         for (String stat : STAT_ORDER) {
@@ -30,45 +30,45 @@ public final class IvInheritanceService {
 
         int inheritedCount = hasDestinyKnot(itemA, itemB) ? 5 : 3;
         List<String> remainingStats = new ArrayList<>(STAT_ORDER);
-        inheritedCount -= applyPowerItemInheritance(result, remainingStats, a, itemA);
-        inheritedCount -= applyPowerItemInheritance(result, remainingStats, b, itemB);
+        String forcedA = powerItemStat(itemA);
+        String forcedB = powerItemStat(itemB);
+        if (forcedA != null) {
+            remainingStats.remove(forcedA);
+            inheritedCount--;
+        }
+        if (forcedB != null) {
+            remainingStats.remove(forcedB);
+            inheritedCount--;
+        }
         for (int i = 0; i < inheritedCount && !remainingStats.isEmpty(); i++) {
             String stat = remainingStats.remove(random.nextInt(remainingStats.size()));
             ParentSnapshot source = random.nextBoolean() ? a : b;
             result.put(stat, getIv(source, stat));
         }
-        return result;
+        minimums.forEach((stat, floor) -> result.merge(stat, floor, Math::max));
+        return new Result(Map.copyOf(result), minimums);
     }
+
+    record Result(Map<String, Integer> ivs, Map<String, Integer> minimums) {}
 
     private boolean hasDestinyKnot(BreedingItemSnapshot itemA, BreedingItemSnapshot itemB) {
         return itemA.matchesSuffix("destiny_knot") || itemB.matchesSuffix("destiny_knot");
     }
 
-    private int applyPowerItemInheritance(Map<String, Integer> result, List<String> remainingStats,
-                                          ParentSnapshot snapshot, BreedingItemSnapshot item) {
-        String forcedStat = powerItemStat(item);
-        if (forcedStat == null) {
-            return 0;
+    public static Map<String, Integer> guaranteedMinimums(ParentSnapshot a, ParentSnapshot b,
+                                                           BreedingItemSnapshot itemA, BreedingItemSnapshot itemB) {
+        var savedA = InheritedIvMinimums.fromPokemonNbt(a.pokemonData());
+        var savedB = InheritedIvMinimums.fromPokemonNbt(b.pokemonData());
+        String statA = powerItemStat(itemA);
+        String statB = powerItemStat(itemB);
+        Map<String, Integer> result = new LinkedHashMap<>();
+        for (String stat : STAT_ORDER) {
+            int floor = Math.max(savedA.getOrDefault(stat, 0), savedB.getOrDefault(stat, 0));
+            if (stat.equals(statA)) floor = Math.max(floor, getIv(a, stat));
+            if (stat.equals(statB)) floor = Math.max(floor, getIv(b, stat));
+            if (floor > 0) result.put(stat, Math.min(floor, 31));
         }
-        result.put(forcedStat, Math.max(result.getOrDefault(forcedStat, 0), getIv(snapshot, forcedStat)));
-        remainingStats.remove(forcedStat);
-        return 1;
-    }
-
-    /** Seed-independent floor in the same stat order as the v3 parent and offspring previews. */
-    public static List<Integer> guaranteedMinimums(String itemA, List<Integer> ivsA,
-                                                   String itemB, List<Integer> ivsB) {
-        String statA = powerItemStat(new BreedingItemSnapshot(itemA, 1));
-        String statB = powerItemStat(new BreedingItemSnapshot(itemB, 1));
-        List<Integer> result = new ArrayList<>(STAT_ORDER.size());
-        for (int i = 0; i < STAT_ORDER.size(); i++) {
-            String stat = STAT_ORDER.get(i);
-            int floor = 0;
-            if (stat.equals(statA) && ivsA.size() == STAT_ORDER.size()) floor = Math.max(floor, ivsA.get(i));
-            if (stat.equals(statB) && ivsB.size() == STAT_ORDER.size()) floor = Math.max(floor, ivsB.get(i));
-            result.add(Math.clamp(floor, 0, 31));
-        }
-        return List.copyOf(result);
+        return Map.copyOf(result);
     }
 
     private static String powerItemStat(BreedingItemSnapshot item) {

@@ -1445,11 +1445,10 @@ public class DaycareScreen extends Screen {
     }
 
     static List<Integer> offspringMinimums(DaycareYardPayload yard) {
-        var a = yard.parentA();
-        var b = yard.parentB();
-        return bat.cobblemondaycare.breeding.service.IvInheritanceService.guaranteedMinimums(
-                a == null ? "" : a.heldItemId(), a == null || a.preview() == null ? List.of() : a.preview().ivs(),
-                b == null ? "" : b.heldItemId(), b == null || b.preview() == null ? List.of() : b.preview().ivs());
+        var child = yard.eggPreview();
+        if (child == null) return List.of(0, 0, 0, 0, 0, 0);
+        return List.of(child.hpRollMin(), child.attackRollMin(), child.defenceRollMin(),
+                child.specialAttackRollMin(), child.specialDefenceRollMin(), child.speedRollMin());
     }
 
     static MutableComponent offspringStatLabel(String key, List<Integer> minimums) {

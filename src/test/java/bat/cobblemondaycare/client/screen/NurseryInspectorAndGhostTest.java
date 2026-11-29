@@ -157,18 +157,4 @@ class NurseryInspectorAndGhostTest {
         assertEquals("", bat.cobblemondaycare.breeding.service.NatureInheritanceService.guaranteedNature(
                 "cobblemon:adamant",none,"cobblemon:modest",none));
     }
-    @Test void minimumIvsUseOnlyTheCurrentEquippedParents() {
-        var minimums = bat.cobblemondaycare.breeding.service.IvInheritanceService.guaranteedMinimums(
-                "cobblemon:power_bracer", List.of(31,7,12,14,16,20),
-                "cobblemon:power_bracer", List.of(5,28,27,25,23,21));
-        assertEquals(List.of(0,28,0,0,0,0),minimums);
-        assertEquals(List.of(31,0,0,0,0,21),
-                bat.cobblemondaycare.breeding.service.IvInheritanceService.guaranteedMinimums(
-                        "cobblemon:power_weight", List.of(31,31,31,31,31,31),
-                        "cobblemon:power_anklet", List.of(21,21,21,21,21,21)));
-        assertEquals(List.of(0,0,0,0,0,0),
-                bat.cobblemondaycare.breeding.service.IvInheritanceService.guaranteedMinimums(
-                        "cobblemon:destiny_knot", List.of(31,31,31,31,31,31),
-                        "cobblemon:power_weight", List.of()));
-    }
 }

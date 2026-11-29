@@ -231,7 +231,7 @@
   "gui.cobblemondaycare.help.inheritance_step_3": "3. Breed again",
   "gui.cobblemondaycare.help.inheritance_caption_1": "There are 6 %s, one per stat. Give the item to one of the Pokémon. Its IV for that stat sets the offspring’s minimum.",
   "gui.cobblemondaycare.help.inheritance_caption_2": "If the offspring has a higher IV, breed with it and equip it with the matching Power Item to set the new minimum IV.",
-  "gui.cobblemondaycare.help.inheritance_caption_3": "The minimum depends on the current pair and their items. Remove the Power Item and it no longer guarantees that IV.",
+  "gui.cobblemondaycare.help.inheritance_caption_3": "Offspring pass on their minimum IVs even without a Power Item.",
   "gui.cobblemondaycare.help.inheritance_parent_value": "HP 12",
   "gui.cobblemondaycare.help.inheritance_child_value": "Min. IV 12",
   "gui.cobblemondaycare.help.inheritance_example_from": "Minimum IV",
