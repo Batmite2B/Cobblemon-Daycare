@@ -36,7 +36,7 @@ An individual value (IV) is a number from 0 to 31 that a Pokémon receives at bi
 
   ![Power Weight equipped and 12 HP in the offspring preview](screenshots/power-weight-minimum-ivs.png)
 
-  The minimum depends on the current pair and their items. It is not saved per player or carried over to another pair. Swapping parents or removing the item only affects future eggs.
+  The offspring keeps its inherited minimums and passes them on even without a Power Item, including when the offspring is a different species from the parent. A higher roll is not a new minimum unless you breed that Pokémon with the matching Power Item. If the parents carry different minimums for the same stat, the higher one applies.
 
 - **Destiny Knot:** Increases the number of stats eligible for parental IV inheritance from three to five. It does not make those IVs perfect.
 - **Everstone:** If just one parent holds an Everstone, the offspring inherits that parent’s nature. When both hold one and their natures differ, either nature can be inherited.

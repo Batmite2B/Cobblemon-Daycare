@@ -130,7 +130,7 @@ class NurseryPcLayoutTest {
         assertNull(NurseryPcLayout.stageHeldIcon(new NurseryGhostProjection.StageBounds(300,90,340,112)));
     }
     @org.junit.jupiter.api.Test void tutorialModalCapturesLiveDaycareInputBeforePokemonOrServerActions() throws Exception {
-        var source=java.nio.file.Files.readString(java.nio.file.Path.of(
+        var source=java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common(
                 "src/main/java/bat/cobblemondaycare/client/screen/DaycareScreen.java"));
         assertTrue(source.indexOf("super.mouseClicked(x, y, button);") < source.indexOf("var route = NurseryPcLayout.clickRoute"));
         assertTrue(source.contains("if (helpOpen) drawHelpPage"));
@@ -153,7 +153,7 @@ class NurseryPcLayoutTest {
         }
     }
     @org.junit.jupiter.api.Test void tutorialUsesStockDefaultWallpaperUnderAllCardsAndUncompressedCaptionGlyphs() throws Exception {
-        var source=java.nio.file.Files.readString(java.nio.file.Path.of(
+        var source=java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common(
                 "src/main/java/bat/cobblemondaycare/client/screen/DaycareScreen.java"));
         assertTrue(source.contains("drawHelpCaption(g,"));
         assertTrue(source.contains("PCBoxWallpaperRepository.INSTANCE.getDefaultWallpaper()"));
@@ -209,7 +209,7 @@ class NurseryPcLayoutTest {
         assertTrue(Math.abs(wave.applyAsDouble(950))>1);
         assertEquals(0,wave.applyAsDouble(1500),.0001);
         assertEquals(wave.applyAsDouble(600),wave.applyAsDouble(3600),.0001);
-        var source=java.nio.file.Files.readString(java.nio.file.Path.of(
+        var source=java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common(
                 "src/main/java/bat/cobblemondaycare/client/screen/DaycareScreen.java"));
         assertEquals(2,source.split("drawHelpHatchingEgg\\(",-1).length-1);
         assertTrue(source.contains("helpEggAnimationStart"));
@@ -219,13 +219,13 @@ class NurseryPcLayoutTest {
     }
 
     @org.junit.jupiter.api.Test void tutorialUsesTerminalModelNativeHeadingsAndOfficialHover() throws Exception {
-        var path=java.nio.file.Path.of("src/main/resources/assets/cobblemondaycare/textures/gui/nursery_help_egg_slot.png");
+        var path=bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/textures/gui/nursery_help_egg_slot.png");
         var png=javax.imageio.ImageIO.read(path.toFile());
         assertEquals(24,png.getWidth());
         assertEquals(24,png.getHeight());
         assertEquals(0,png.getRGB(0,0)>>>24);
         assertEquals(0,png.getRGB(23,23)>>>24);
-        var source=java.nio.file.Files.readString(java.nio.file.Path.of(
+        var source=java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common(
                 "src/main/java/bat/cobblemondaycare/client/screen/DaycareScreen.java"));
         assertTrue(source.contains("new ItemStack(NurseryRegistry.NURSERY_TERMINAL_ITEM)"));
         assertTrue(source.contains("void drawHelpCardTitle"));
@@ -239,7 +239,7 @@ class NurseryPcLayoutTest {
         assertFalse(source.contains("g.setColor(1.26F"));
     }
     @org.junit.jupiter.api.Test void tutorialSideTrimPreservesAuthoredPixelsAndMirrorsExactly() throws Exception {
-        var dir=java.nio.file.Path.of("src/main/resources/assets/cobblemondaycare/textures/gui");
+        var dir=bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/textures/gui");
         var left=javax.imageio.ImageIO.read(dir.resolve("nursery_help_side_left.png").toFile());
         var right=javax.imageio.ImageIO.read(dir.resolve("nursery_help_side_right.png").toFile());
         assertEquals(13,left.getWidth());
@@ -252,7 +252,7 @@ class NurseryPcLayoutTest {
     }
 
     @org.junit.jupiter.api.Test void tutorialWallpaperScaleFitsAndRevisedFrameKeepsTitleRecessAndApertures() throws Exception {
-        var shell=javax.imageio.ImageIO.read(java.nio.file.Path.of("src/main/resources/assets/cobblemondaycare/textures/gui/nursery_help.png").toFile());
+        var shell=javax.imageio.ImageIO.read(bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/textures/gui/nursery_help.png").toFile());
         assertEquals(349,shell.getWidth());
         assertEquals(205,shell.getHeight());
         assertEquals(255,shell.getRGB(174,NurseryPcLayout.HELP_TITLE_TOP)>>>24);

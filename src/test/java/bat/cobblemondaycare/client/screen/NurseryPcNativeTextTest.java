@@ -68,7 +68,7 @@ class NurseryPcNativeTextTest {
     @Test void lockedHabitatsShowTwoCenteredLargeRowsAcrossLocalesAndCosts() throws Exception {
         var stage = NurseryPcLayout.stage();
         for (var locale : List.of("en_us", "es_es", "es_mx")) {
-            var path = java.nio.file.Path.of("src/main/resources/assets/cobblemondaycare/lang/" + locale + ".json");
+            var path = bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/lang/" + locale + ".json");
             try (var reader = java.nio.file.Files.newBufferedReader(path)) {
                 var lang = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
                 for (int habitat = 2; habitat <= 4; habitat++) {

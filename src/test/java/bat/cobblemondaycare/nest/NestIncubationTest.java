@@ -8,7 +8,7 @@ class NestIncubationTest {
         return Map.of("hp",v,"attack",v,"defence",v,"special_attack",v,"special_defence",v,"speed",v);
     }
     @Test void nestRackIsAConditionalModelInTheSameBlock() throws Exception {
-        var root=java.nio.file.Path.of("src/main/resources");
+        var root=bat.cobblemondaycare.TestPaths.common("src/main/resources");
         var path=root.resolve("assets/cobblemondaycare/blockstates/incubation_nest.json");
         var model=com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonObject();
         assertTrue(model.has("multipart"), "frame must coexist with the nest model in one block");
@@ -23,14 +23,17 @@ class NestIncubationTest {
         assertEquals("true",layers.get(4).getAsJsonObject().getAsJsonObject("when").get("framed").getAsString());
         assertEquals("minecraft:block/scaffolding_stable",
                 layers.get(4).getAsJsonObject().getAsJsonObject("apply").get("model").getAsString());
-        assertFalse(java.nio.file.Files.readString(root.resolve("fabric.mod.json")).contains("\"cobblemondaycare.mixins.json\""),
-                "normal scaffolding must not turn the plain nest into a foundation");
+        for (String manifest : java.util.List.of("fabric/src/main/resources/fabric.mod.json",
+                "neoforge/src/main/resources/META-INF/neoforge.mods.toml")) {
+            assertFalse(java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.root(manifest)).contains("\"cobblemondaycare.mixins.json\""),
+                    "normal scaffolding must not turn the plain nest into a foundation");
+        }
     }
 
     @Test void nestPlacementRequiresSupportDirectlyBelowIncludingStableScaffolding() throws Exception {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
-        String blockCode = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/bat/cobblemondaycare/nest/IncubationNestBlock.java"));
+        String blockCode = java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common("src/main/java/bat/cobblemondaycare/nest/IncubationNestBlock.java"));
         assertTrue(blockCode.contains("boolean canSurvive("), "nest placement must check its underside");
         var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
@@ -74,10 +77,10 @@ class NestIncubationTest {
         assertEquals(0, NestIncubation.secondsRemaining(10_000,10_000));
     }
     @Test void occupiedBreakIsOnlyPreflightedBeforeVanillaAndRecoversAfterSuccess() throws Exception {
-        String code=java.nio.file.Files.readString(java.nio.file.Path.of(
+        String code=java.nio.file.Files.readString(bat.cobblemondaycare.TestPaths.common(
                 "src/main/java/bat/cobblemondaycare/nest/IncubationNestBlock.java"));
-        assertTrue(code.contains("PlayerBlockBreakEvents.AFTER.register"));
-        assertTrue(code.contains("PlayerBlockBreakEvents.CANCELED.register"));
+        assertTrue(code.contains("PlatformEvents.afterBreak"));
+        assertTrue(code.contains("PlatformEvents.canceledBreak"));
         assertFalse(code.contains("return state.getValue(SEATS)!=0 ? 0"));
     }
     @Test void ownerBreakRecoveryPreservesMaturePendingLegacyEggsAndCustomData() {
@@ -175,7 +178,7 @@ class NestIncubationTest {
         assertEquals(-1,NestLayout.hit(15,.5,1.9/16,.5)); // exposed straw between the four seats
     }
     @Test void eggBoxesMatchAllEighteenModelCuboidsAndNativeRayEdges() throws Exception {
-        var base=java.nio.file.Path.of("src/main/resources/assets/cobblemondaycare/models/item/egg/base_shape.json");
+        var base=bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/models/item/egg/base_shape.json");
         try (var reader=java.nio.file.Files.newBufferedReader(base)) {
             var elements=com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("elements");
             var boxes=NestLayout.eggBoxes(new NestLayout.Pose(0,8,8,1));

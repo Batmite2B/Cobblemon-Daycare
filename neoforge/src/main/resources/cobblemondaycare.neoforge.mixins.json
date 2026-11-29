@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "bat.cobblemondaycare.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["NeoForgeNestBreakMixin"],
+  "injectors": {"defaultRequire": 1}
+}

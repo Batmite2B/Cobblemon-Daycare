@@ -15,6 +15,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DaycareWidgetMountTest {
+    @org.junit.jupiter.api.BeforeAll
+    static void bootstrapMinecraft() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
     @Test void hopperAppearsOnlyForAuthorizedEndpointAndUsesServerConfirmedState() throws Exception {
         var screen=new DaycareScreen(payload(0));
         screen.width=854; screen.height=480; screen.init();
@@ -340,7 +346,7 @@ class DaycareWidgetMountTest {
         }
     }
 
-    @Test void offspringMinimumIvRowsIgnoreLegacyFloorsAndSeededResults() {
+    @Test void offspringMinimumIvRowsUseServerFloorsAndIgnoreSeededResults() {
         var profile = new bat.cobblemondaycare.network.DaycareParentPreview("",5,"",List.of(),List.of(),
                 List.of(27,15,9,19,23,25), List.of(0,0,0,0,0,0));
         var a = new DaycareParentPayload(UUID.randomUUID(),"cobblemon:ditto","normal","GENDERLESS",
@@ -356,14 +362,15 @@ class DaycareWidgetMountTest {
             DaycareYardPayload decoded;
             try { DaycareYardPayload.write(buf,yard); decoded=DaycareYardPayload.read(buf); } finally { buf.release(); }
             var minimums = DaycareScreen.offspringMinimums(decoded);
-            assertEquals(List.of(27,0,0,0,0,0),minimums);
+            assertEquals(List.of(0,0,13,0,0,31),minimums);
             assertEquals("gui.cobblemondaycare.pc.minimum_ivs",
                     assertInstanceOf(net.minecraft.network.chat.contents.TranslatableContents.class,
                             DaycareScreen.offspringStatLabel("ui.stats.ivs",minimums).getContents()).getKey());
             assertEquals("cobblemon.ui.stats.evs",
                     assertInstanceOf(net.minecraft.network.chat.contents.TranslatableContents.class,
                             DaycareScreen.offspringStatLabel("ui.stats.evs",null).getContents()).getKey());
-            assertEquals("27",DaycareScreen.offspringStatLabel("stat0",minimums).getString());
+            assertEquals("13",DaycareScreen.offspringStatLabel("stat2",minimums).getString());
+            assertEquals("31",DaycareScreen.offspringStatLabel("stat5",minimums).getString());
             assertEquals("\u2014",DaycareScreen.offspringStatLabel("stat1",minimums).getString());
             assertEquals("\u2014",DaycareScreen.offspringStatLabel("stat0",null).getString());
         }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NurseryLocalizationTest {
     @Test void regionalSpanishFilesAndLanguageKeysAreIdentical() throws Exception {
-        Path lang=Path.of("src/main/resources/assets/cobblemondaycare/lang");
+        Path lang=bat.cobblemondaycare.TestPaths.common("src/main/resources/assets/cobblemondaycare/lang");
         byte[] spanish=Files.readAllBytes(lang.resolve("es_es.json"));
         for(String locale:List.of("es_ar","es_cl","es_ec","es_mx","es_uy","es_ve"))
             assertArrayEquals(spanish,Files.readAllBytes(lang.resolve(locale+".json")),locale);

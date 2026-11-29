@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MPL-2.0"
+
+[[mods]]
+modId="cobblemondaycare"
+version="${version}"
+displayName="Cobblemon Daycare"
+authors="bat"
+description="Pokémon nursery and breeding system for Cobblemon servers."
+
+[[mixins]]
+config="cobblemondaycare.world.mixins.json"
+[[mixins]]
+config="cobblemondaycare.client.mixins.json"
+[[mixins]]
+config="cobblemondaycare.neoforge.mixins.json"
+
+[[dependencies.cobblemondaycare]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"
+[[dependencies.cobblemondaycare]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+side="BOTH"
+[[dependencies.cobblemondaycare]]
+modId="cobblemon"
+type="required"
+versionRange="[1.8.4,1.9)"
+ordering="AFTER"
+side="BOTH"
