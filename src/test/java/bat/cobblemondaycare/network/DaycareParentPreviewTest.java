@@ -11,7 +11,7 @@ class DaycareParentPreviewTest {
     @Test void v3RoundTripPreservesNondefaultOwnerFieldsAndPacketAlignment() {
         var preview = new DaycareParentPreview("Café", 73, "minecraft:carved_pumpkin",
             List.of("shiny", "alolan"), List.of("icebeam", "nastyplot"), List.of(31, 0, 8, 25, 12, 9),
-            List.of(252, 0, 4, 0, 180, 74));
+            List.of(31, 0, 4, 0, 12, 8));
         var payload = new DaycareParentPayload(UUID.randomUUID(), "cobblemon:vulpix", "alolan", "FEMALE",
             "snowcloak", "cobblemon:timid", "cobblemon:premier_ball", "cobblemon:everstone", List.of("FIELD"), preview);
         var buf = new FriendlyByteBuf(Unpooled.buffer());

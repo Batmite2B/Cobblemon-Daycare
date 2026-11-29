@@ -25,7 +25,7 @@ public record OpenDaycareScreenS2CPayload(
     boolean messageSuccess
 ) implements CustomPacketPayload {
     public static final Type<OpenDaycareScreenS2CPayload> TYPE =
-        new Type<>(ResourceLocation.fromNamespaceAndPath(CobblemonDaycare.MOD_ID, "open_daycare_screen_s2c_v4"));
+        new Type<>(ResourceLocation.fromNamespaceAndPath(CobblemonDaycare.MOD_ID, "open_daycare_screen_s2c_v5"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenDaycareScreenS2CPayload> STREAM_CODEC =
         StreamCodec.of(OpenDaycareScreenS2CPayload::write, OpenDaycareScreenS2CPayload::read);

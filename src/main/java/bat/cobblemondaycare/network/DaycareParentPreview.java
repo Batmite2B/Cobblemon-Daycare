@@ -8,21 +8,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record DaycareParentPreview(String nickname, int level, String cosmetic, List<String> aspects,
-                                  List<String> moves, List<Integer> ivs, List<Integer> evs) {
+                                  List<String> moves, List<Integer> ivs, List<Integer> minimums) {
     private static final int ASPECT_LIMIT = 48;
     private static final int TOKEN_LIMIT = 160;
     public DaycareParentPreview {
         aspects = List.copyOf(aspects);
         moves = List.copyOf(moves);
         ivs = List.copyOf(ivs);
-        evs = List.copyOf(evs);
+        minimums = List.copyOf(minimums);
         if (nickname.length() > 80 || cosmetic.length() > TOKEN_LIMIT || level < 1 || level > 100
                 || aspects.size() > ASPECT_LIMIT || moves.size() > 4
-                || ivs.size() != 6 || evs.size() != 6
+                || ivs.size() != 6 || minimums.size() != 6
                 || aspects.stream().anyMatch(x -> x.length() > TOKEN_LIMIT)
                 || moves.stream().anyMatch(x -> x.length() > TOKEN_LIMIT)
                 || ivs.stream().anyMatch(x -> x < 0 || x > 31)
-                || evs.stream().anyMatch(x -> x < 0 || x > 252)) {
+                || minimums.stream().anyMatch(x -> x < 0 || x > 31)) {
             throw new IllegalArgumentException("Invalid nursery parent preview");
         }
     }
@@ -36,7 +36,7 @@ public record DaycareParentPreview(String nickname, int level, String cosmetic, 
                 pokemon.getMoveSet().getMoves().stream().map(move -> move.getName())
                     .filter(x -> x.length() <= TOKEN_LIMIT).limit(4).toList(),
                 stats.stream().map(stat -> Math.clamp(pokemon.getIvs().getOrDefault(stat), 0, 31)).toList(),
-                stats.stream().map(stat -> Math.clamp(pokemon.getEvs().getOrDefault(stat), 0, 252)).toList());
+                bat.cobblemondaycare.breeding.service.IvInheritanceService.minimumsForPokemon(pokemon));
     }
 
     void write(FriendlyByteBuf buf) {
@@ -46,7 +46,7 @@ public record DaycareParentPreview(String nickname, int level, String cosmetic, 
         writeStrings(buf, aspects);
         writeStrings(buf, moves);
         ivs.forEach(buf::writeVarInt);
-        evs.forEach(buf::writeVarInt);
+        minimums.forEach(buf::writeVarInt);
     }
 
     static DaycareParentPreview read(FriendlyByteBuf buf) {
@@ -56,10 +56,10 @@ public record DaycareParentPreview(String nickname, int level, String cosmetic, 
         var aspects = readStrings(buf, ASPECT_LIMIT);
         var moves = readStrings(buf, 4);
         var ivs = new ArrayList<Integer>(6);
-        var evs = new ArrayList<Integer>(6);
+        var minimums = new ArrayList<Integer>(6);
         for (int i = 0; i < 6; i++) ivs.add(buf.readVarInt());
-        for (int i = 0; i < 6; i++) evs.add(buf.readVarInt());
-        return new DaycareParentPreview(nickname, level, cosmetic, aspects, moves, ivs, evs);
+        for (int i = 0; i < 6; i++) minimums.add(buf.readVarInt());
+        return new DaycareParentPreview(nickname, level, cosmetic, aspects, moves, ivs, minimums);
     }
 
     private static void writeStrings(FriendlyByteBuf buf, List<String> values) {

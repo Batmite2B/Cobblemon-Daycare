@@ -370,33 +370,59 @@ class DaycareWidgetMountTest {
         }
     }
 
-    @Test void stockArrowSkipsOffspringEvAndOrdinaryEvRemainsAvailable() throws Exception {
+    @Test void inspectorKeepsTheSamePageWhenTerminalIsReopened() throws Exception {
         var base = payload(0);
-        var child = new bat.cobblemondaycare.network.DaycareEggPreviewPayload("cobblemon:wooper","normal",
-                "","","",List.of(),0,0,0,0,0,0,0,0,0,0,0,0);
-        var y=base.yards().getFirst();
-        var screen=new DaycareScreen(base);
-        screen.width=854; screen.height=480; screen.init();
-        var arrow=screen.children().stream().filter(IconButton.class::isInstance).map(IconButton.class::cast)
-                .findFirst().orElseThrow();
-        assertNull(arrow.getTooltipKey());
-        var page=DaycareScreen.class.getDeclaredField("inspector");
-        page.setAccessible(true);
-        arrow.onPress();
-        arrow.onPress();
-        assertEquals("EV",page.get(screen).toString());
-        var producing=new DaycareYardPayload(0,true,0,true,"BREEDING",y.parentA(),y.parentB(),true,
-                "",child,0,"",0,.5f,0,0,4);
-        screen.applyPayload(new OpenDaycareScreenS2CPayload(BlockPos.ZERO,false,List.of(),List.of(producing,
-                base.yards().get(1),base.yards().get(2),base.yards().get(3)),List.of(),0,4,"",true));
-        assertEquals("IV", screen.offspringInspectorPage().toString()); // immediately, preserving ordinary EV
-        assertEquals("EV",page.get(screen).toString());
-        arrow.onPress();
-        assertEquals("INFO",screen.offspringInspectorPage().toString());
-        arrow.onPress();
-        assertEquals("IV",screen.offspringInspectorPage().toString());
-        arrow.onPress();
-        assertEquals("INFO",screen.offspringInspectorPage().toString());
+        var remembered = DaycareScreen.class.getDeclaredField("lastInspector");
+        remembered.setAccessible(true);
+        Object original = remembered.get(null);
+        remembered.set(null, DaycareScreen.Inspector.INFO);
+        try {
+            var screen = new DaycareScreen(base);
+            screen.width = 854; screen.height = 480; screen.init();
+            var arrow = screen.children().stream().filter(IconButton.class::isInstance).map(IconButton.class::cast)
+                    .findFirst().orElseThrow();
+            assertNull(arrow.getTooltipKey());
+            arrow.onPress();
+            assertEquals(DaycareScreen.Inspector.IV, new DaycareScreen(base).offspringInspectorPage());
+            arrow.onPress();
+            assertEquals(DaycareScreen.Inspector.MINIMUM, new DaycareScreen(base).offspringInspectorPage());
+            arrow.onPress();
+            assertEquals(DaycareScreen.Inspector.INFO, new DaycareScreen(base).offspringInspectorPage());
+        } finally {
+            remembered.set(null, original);
+        }
+    }
+
+    @Test void terminalRoutesPartyToOccupiedAndEmptyPartySlots() throws Exception {
+        var base = payload(0);
+        UUID first = UUID.randomUUID(), second = UUID.randomUUID();
+        var slots = List.of(partyFixture(0, first), partyFixture(1, second), partyFixture(2, null));
+        var screen = new DaycareScreen(new OpenDaycareScreenS2CPayload(base.nurseryPos(), false,
+                slots, base.yards(), List.of(), 0, 4, "", true));
+        var gripAt = DaycareScreen.class.getDeclaredMethod("gripAt", double.class, double.class);
+        gripAt.setAccessible(true);
+        var bounds = NurseryPcLayout.partySlot(0);
+        var grip = gripAt.invoke(screen, bounds.centerX(), bounds.centerY());
+        assertNotNull(grip);
+        var moveFor = DaycareScreen.class.getDeclaredMethod("moveFor", grip.getClass(), double.class, double.class);
+        moveFor.setAccessible(true);
+        assertNull(moveFor.invoke(screen, grip, bounds.centerX(), bounds.centerY()));
+        for (int i = 1; i <= 2; i++) {
+            var destination = NurseryPcLayout.partySlot(i);
+            var move = (bat.cobblemondaycare.nursery.model.NurseryTransfer) moveFor.invoke(screen, grip,
+                    destination.centerX(), destination.centerY());
+            assertNotNull(move);
+            assertTrue(move.reordersParty());
+            assertEquals(i, move.partySlot());
+            assertEquals(0, move.partySourceSlot());
+            assertEquals(first, move.expectedPokemonId());
+            assertEquals(i == 1 ? second : null, move.expectedDestinationId());
+        }
+    }
+
+    private static bat.cobblemondaycare.network.DaycarePartyPokemonPayload partyFixture(int slot, UUID id) {
+        return new bat.cobblemondaycare.network.DaycarePartyPokemonPayload(slot, id != null, id,
+                "cobblemon:litten", "normal", "FEMALE", "", 5, 0,0,0,0,0,0,0,0,0,0,0,0);
     }
 
     private static AbstractWidget widgetAt(DaycareScreen screen, DaycareLayout.Rect r) {
