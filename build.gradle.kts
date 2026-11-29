@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "bat.cobblemondaycare"
-version = "0.1.0-cobblemon1.8-port.1"
+version = "0.1.1"
 
 architectury {
     platformSetupLoomIde()
