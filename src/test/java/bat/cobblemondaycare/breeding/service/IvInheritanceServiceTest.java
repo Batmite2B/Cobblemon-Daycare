@@ -104,20 +104,44 @@ class IvInheritanceServiceTest {
 
     @Test
     void pairPreviewUsesBothItemsAndTheHigherParentForTheSameStat() {
-        var left = List.of(12, 29, 0, 0, 0, 0);
-        var right = List.of(24, 20, 0, 0, 0, 0);
-        assertEquals(List.of(24, 0, 0, 0, 0, 0), IvInheritanceService.guaranteedMinimums(
-            "cobblemon:power_weight", left, "cobblemon:power_weight", right));
-        assertEquals(List.of(12, 20, 0, 0, 0, 0), IvInheritanceService.guaranteedMinimums(
-            "cobblemon:power_weight", left, "cobblemon:power_bracer", right));
-        assertEquals(List.of(0, 0, 0, 0, 0, 0), IvInheritanceService.guaranteedMinimums(
-            "cobblemon:destiny_knot", left, "", right));
+        var left = snapshot(12, 29, 0, 0, 0, 0);
+        var right = snapshot(24, 20, 0, 0, 0, 0);
+        var weight = new BreedingItemSnapshot("cobblemon:power_weight", 1);
+        var bracer = new BreedingItemSnapshot("cobblemon:power_bracer", 1);
+        assertEquals(Map.of("hp", 24), IvInheritanceService.guaranteedMinimums(left, right, weight, weight));
+        assertEquals(Map.of("hp", 12, "attack", 20),
+                IvInheritanceService.guaranteedMinimums(left, right, weight, bracer));
+        assertEquals(Map.of(), IvInheritanceService.guaranteedMinimums(left, right,
+                new BreedingItemSnapshot("cobblemon:destiny_knot", 1), BreedingItemSnapshot.EMPTY));
+    }
+
+    @Test
+    void descendantWithTwoFixedMinimumsDoesNotNeedToHoldTheItemsAgain() {
+        var descendant = snapshot(29, 30, 0, 0, 0, 0);
+        var persistent = new net.minecraft.nbt.CompoundTag();
+        var minimums = new net.minecraft.nbt.CompoundTag();
+        minimums.putInt("hp", 24);
+        minimums.putInt("attack", 26);
+        persistent.put("cobblemondaycare:inherited_iv_minimums", minimums);
+        descendant.pokemonData().put("PersistentData", persistent);
+        var reloaded = ParentSnapshot.load(descendant.save());
+        var unrelated = snapshot(0, 0, 0, 0, 0, 0);
+        var empty = BreedingItemSnapshot.EMPTY;
+
+        boolean sawOriginalFloor = false;
+        for (long seed = 0; seed < 100; seed++) {
+            var ivs = service.generateInheritedIvs(reloaded, unrelated, empty, empty, seed * 1_000_003L);
+            assertTrue(ivs.get("hp") >= 24);
+            assertTrue(ivs.get("attack") >= 26);
+            sawOriginalFloor |= ivs.get("hp") == 24;
+        }
+        assertTrue(sawOriginalFloor, "A better roll must not raise the guaranteed floor by itself");
     }
 
     private ParentSnapshot snapshot(int hp, int atk, int def, int spa, int spd, int spe) {
         return new ParentSnapshot(
             UUID.randomUUID(),
-            "cobblemon:eevee",
+            "cobblemon:litten",
             "normal",
             "FEMALE",
             "cobblemon:hardy",
