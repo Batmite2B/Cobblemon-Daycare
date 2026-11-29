@@ -25,6 +25,76 @@ final class NurseryPartyMutation {
         this.position = new PartyPosition(slot);
     }
 
+    static PartyMutationGuard.Result replace(ServerPlayer owner, PlayerPartyStore party, int slot,
+                                               Pokemon outgoing, Pokemon incoming) {
+        if (party.get(slot) != outgoing) return PartyMutationGuard.Result.REJECTED;
+        var previous = outgoing == null ? null : new NurseryPartyMutation(owner, party, slot, outgoing);
+        var replacement = incoming == null ? null : new NurseryPartyMutation(owner, party, slot, incoming);
+        if (replacement != null && !replacement.observe().absent()) return PartyMutationGuard.Result.REJECTED;
+        if (previous != null) {
+            var removed = previous.apply(false);
+            if (removed != PartyMutationGuard.Result.COMMITTED) return removed;
+        }
+        if (replacement == null) return PartyMutationGuard.Result.COMMITTED;
+        var placed = replacement.apply(true);
+        if (placed != PartyMutationGuard.Result.REJECTED || previous == null) return placed;
+        return previous.apply(true) == PartyMutationGuard.Result.COMMITTED
+                ? PartyMutationGuard.Result.REJECTED : PartyMutationGuard.Result.INCONSISTENT;
+    }
+
+    static PartyMutationGuard.Result reorder(ServerPlayer owner, PlayerPartyStore party, int from, int to,
+                                               Pokemon moving, Pokemon target) {
+        var before = new NurseryPartyMutation(owner, party, from, moving);
+        var targetBefore = target == null ? null : new NurseryPartyMutation(owner, party, to, target);
+        if (!before.observe().present() || (targetBefore == null ? party.get(to) != null : !targetBefore.observe().present())) {
+            return PartyMutationGuard.Result.REJECTED;
+        }
+        try {
+            party.swap(from, to); // Cobblemon updates slot coordinates and notifies the client.
+        } catch (RuntimeException failure) {
+            before.report(failure);
+        }
+        var after = new NurseryPartyMutation(owner, party, to, moving);
+        var targetAfter = target == null ? null : new NurseryPartyMutation(owner, party, from, target);
+        if (party.get(to) == moving && party.get(from) == target) {
+            // Cobblemon writes both slot entries before the coordinates can notify observers.
+            after.repairReorderCoordinates(from);
+            if (targetAfter != null) targetAfter.repairReorderCoordinates(to);
+            if (after.observe().present() && (targetAfter == null || targetAfter.observe().present())) {
+                if (before.storageNotifiedException || after.storageNotifiedException
+                        || (targetAfter != null && targetAfter.storageNotifiedException)) before.resync();
+                return PartyMutationGuard.Result.COMMITTED;
+            }
+        }
+        if (party.get(to) == target && (party.get(from) == target || party.get(from) == moving)) {
+            // If the first slot write notified a throwing observer, the second write never ran.
+            if (party.get(from) != moving) {
+                try { party.set(from, moving); }
+                catch (RuntimeException failure) { before.report(failure); }
+            }
+            before.repairReorderCoordinates(to);
+            if (targetBefore != null) targetBefore.repairReorderCoordinates(from);
+            if (before.observe().present() && (targetBefore == null || targetBefore.observe().present())) {
+                if (before.storageNotifiedException || (targetBefore != null && targetBefore.storageNotifiedException)) before.resync();
+                return PartyMutationGuard.Result.REJECTED;
+            }
+        }
+        return PartyMutationGuard.Result.INCONSISTENT;
+    }
+
+    private void repairReorderCoordinates(int formerSlot) {
+        var coords = pokemon.getStoreCoordinates().get();
+        if (party.get(slot) == pokemon && matchesCoordinates(coords, formerSlot)) {
+            try { pokemon.getStoreCoordinates().set(new StoreCoordinates<>(party, position)); }
+            catch (RuntimeException e) { report(e); }
+        }
+    }
+
+    private void resync() {
+        try { party.sendTo(owner); }
+        catch (RuntimeException e) { report(e); }
+    }
+
     PartyMutationGuard.Result apply(boolean placing) {
         if (placing && party.get(slot) != null) return PartyMutationGuard.Result.REJECTED;
         var result = PartyMutationGuard.apply(placing, this::observe,

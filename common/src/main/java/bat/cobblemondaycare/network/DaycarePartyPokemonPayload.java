@@ -19,13 +19,17 @@ public record DaycarePartyPokemonPayload(
     int specialAttackIv,
     int specialDefenceIv,
     int speedIv,
-    int hpEv,
-    int attackEv,
-    int defenceEv,
-    int specialAttackEv,
-    int specialDefenceEv,
-    int speedEv
+    int hpMinimum,
+    int attackMinimum,
+    int defenceMinimum,
+    int specialAttackMinimum,
+    int specialDefenceMinimum,
+    int speedMinimum
 ) {
+    public java.util.List<Integer> minimums() {
+        return java.util.List.of(hpMinimum, attackMinimum, defenceMinimum, specialAttackMinimum, specialDefenceMinimum, speedMinimum);
+    }
+
     public static void write(RegistryFriendlyByteBuf buf, DaycarePartyPokemonPayload payload) {
         buf.writeVarInt(payload.slotIndex());
         buf.writeBoolean(payload.occupied());
@@ -44,12 +48,12 @@ public record DaycarePartyPokemonPayload(
         buf.writeVarInt(payload.specialAttackIv());
         buf.writeVarInt(payload.specialDefenceIv());
         buf.writeVarInt(payload.speedIv());
-        buf.writeVarInt(payload.hpEv());
-        buf.writeVarInt(payload.attackEv());
-        buf.writeVarInt(payload.defenceEv());
-        buf.writeVarInt(payload.specialAttackEv());
-        buf.writeVarInt(payload.specialDefenceEv());
-        buf.writeVarInt(payload.speedEv());
+        buf.writeVarInt(payload.hpMinimum());
+        buf.writeVarInt(payload.attackMinimum());
+        buf.writeVarInt(payload.defenceMinimum());
+        buf.writeVarInt(payload.specialAttackMinimum());
+        buf.writeVarInt(payload.specialDefenceMinimum());
+        buf.writeVarInt(payload.speedMinimum());
     }
 
     public static DaycarePartyPokemonPayload read(RegistryFriendlyByteBuf buf) {

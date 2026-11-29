@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public record MoveNurseryPokemonC2SPayload(BlockPos nurseryPos, NurseryTransfer move) implements CustomPacketPayload {
     public static final Type<MoveNurseryPokemonC2SPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(CobblemonDaycare.MOD_ID, "move_nursery_pokemon"));
+            new Type<>(ResourceLocation.fromNamespaceAndPath(CobblemonDaycare.MOD_ID, "move_nursery_pokemon_v2"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MoveNurseryPokemonC2SPayload> STREAM_CODEC =
             StreamCodec.of(MoveNurseryPokemonC2SPayload::write, MoveNurseryPokemonC2SPayload::read);
 
@@ -22,12 +22,16 @@ public record MoveNurseryPokemonC2SPayload(BlockPos nurseryPos, NurseryTransfer 
         buf.writeVarInt(m.partySlot());
         buf.writeBoolean(m.parentB());
         buf.writeUUID(m.expectedPokemonId());
+        buf.writeBoolean(m.expectedDestinationId() != null);
+        if (m.expectedDestinationId() != null) buf.writeUUID(m.expectedDestinationId());
+        buf.writeVarInt(m.partySourceSlot());
     }
 
     private static MoveNurseryPokemonC2SPayload read(RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
         return new MoveNurseryPokemonC2SPayload(pos,
-                new NurseryTransfer(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readUUID()));
+                new NurseryTransfer(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readUUID(),
+                        buf.readBoolean() ? buf.readUUID() : null, buf.readVarInt()));
     }
 
     @Override

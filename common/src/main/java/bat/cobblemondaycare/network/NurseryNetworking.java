@@ -207,12 +207,12 @@ public final class NurseryNetworking {
                 slot.specialAttackIv(),
                 slot.specialDefenceIv(),
                 slot.speedIv(),
-                slot.hpEv(),
-                slot.attackEv(),
-                slot.defenceEv(),
-                slot.specialAttackEv(),
-                slot.specialDefenceEv(),
-                slot.speedEv()
+                slot.hpMinimum(),
+                slot.attackMinimum(),
+                slot.defenceMinimum(),
+                slot.specialAttackMinimum(),
+                slot.specialDefenceMinimum(),
+                slot.speedMinimum()
             ))
             .toList();
 

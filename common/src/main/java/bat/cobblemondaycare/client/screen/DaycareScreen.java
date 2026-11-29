@@ -158,9 +158,10 @@ public class DaycareScreen extends Screen {
     private int textMouseY;
     private float currentFramePartial;
     private NurseryPcLayout.Frame pcFrame;
-    enum Inspector { INFO, IV, EV }
+    enum Inspector { INFO, IV, MINIMUM }
+    private static Inspector lastInspector = Inspector.INFO;
     private record Controls(int selection, int unlockedMask, int price, boolean canBuy, boolean canStart, boolean canStop, boolean canClaim) {}
-    private Inspector inspector = Inspector.INFO;
+    private Inspector inspector = lastInspector;
     private ModelWidget pcPortrait;
     private final NurseryHabitatFx habitatFx = new NurseryHabitatFx();
     private final NurseryHabitatFx.CryClock habitatCry = new NurseryHabitatFx.CryClock(new java.util.Random());
@@ -390,13 +391,8 @@ public class DaycareScreen extends Screen {
         try {
             addRenderableWidget(new IconButton(arrow.x(), arrow.y(), arrow.width(), arrow.height(),
                     pcArt("info_arrow"), null, tooltipKey, label, button -> {
-                        // The arrow is outside all Pokémon hit areas, so an active yard
-                        // shows the offspring when the pointer is over this control.
-                        if (producingPreview(selectedYard())) {
-                            inspector = offspringInspectorPage() == Inspector.INFO ? Inspector.IV : Inspector.INFO;
-                        } else {
-                            inspector = Inspector.values()[(inspector.ordinal() + 1) % Inspector.values().length];
-                        }
+                        inspector = Inspector.values()[(inspector.ordinal() + 1) % Inspector.values().length];
+                        lastInspector = inspector;
                         if (minecraft != null) NurseryUiSounds.click();
                     }));
         } catch (LinkageError unavailableOnThisCobblemonBuild) {
@@ -546,14 +542,14 @@ public class DaycareScreen extends Screen {
 
     private Grip gripAt(double x, double y) {
         DaycareYardPayload yard = selectedYard();
-        if (yard == null || !yard.unlocked()) return null;
+        if (yard == null) return null;
         int partySlot = NurseryPcLayout.partyTarget(x, y);
         DaycarePartyPokemonPayload party = partySlot < 0 ? null : partySlot(partySlot);
         if (party != null && party.occupied() && party.pokemonId() != null) {
             return new Grip(true, yard.yardIndex(), partySlot, party.pokemonId(), party.speciesId(), party.formId());
         }
 
-        if (!NurseryPcLayout.stage().contains(x, y)) return null;
+        if (!yard.unlocked() || !NurseryPcLayout.stage().contains(x, y)) return null;
         double closest = Double.POSITIVE_INFINITY;
         Grip chosen = null;
         for (int side = 0; side < 2; side++) {
@@ -591,11 +587,12 @@ public class DaycareScreen extends Screen {
 
     private boolean gripIsCurrent(Grip grip) {
         DaycareYardPayload yard = selectedYard();
-        if (yard == null || yard.yardIndex() != grip.yard() || !yard.unlocked()) return false;
+        if (yard == null || yard.yardIndex() != grip.yard()) return false;
         if (grip.fromParty()) {
             var slot = partySlot(grip.slot());
             return slot != null && slot.occupied() && grip.id().equals(slot.pokemonId());
         }
+        if (!yard.unlocked()) return false;
         var parent = grip.slot() == 0 ? yard.parentA() : yard.parentB();
         return parent != null && grip.id().equals(parent.pokemonId());
     }
@@ -607,16 +604,27 @@ public class DaycareScreen extends Screen {
 
     private NurseryTransfer moveFor(Grip source, double x, double y) {
         if (!gripIsCurrent(source)) return null;
-        if (source.fromParty()) {
-            var yard = selectedYard();
-            int vacancy = NurseryPcLayout.habitatTarget(x, y, yard.unlocked(),
-                    yard.parentA() != null, yard.parentB() != null);
-            return vacancy < 0 ? null : new NurseryTransfer(true, source.yard(), source.slot(), vacancy == 1, source.id());
-        }
         int partyIndex = NurseryPcLayout.partyTarget(x, y);
-        var target = partyIndex < 0 ? null : partySlot(partyIndex);
-        return target == null || target.occupied() ? null
-                : new NurseryTransfer(false, source.yard(), partyIndex, source.slot() == 1, source.id());
+        if (partyIndex >= 0) {
+            var target = partySlot(partyIndex);
+            if (target == null || (target.occupied() && target.pokemonId() == null)) return null;
+            if (source.fromParty()) {
+                return source.slot() == partyIndex ? null
+                        : NurseryTransfer.reorder(source.yard(), source.slot(), partyIndex, source.id(), target.pokemonId());
+            }
+            return new NurseryTransfer(false, source.yard(), partyIndex, source.slot() == 1,
+                    source.id(), target.pokemonId(), -1);
+        }
+        if (!source.fromParty()) return null;
+        var yard = selectedYard();
+        if (!yard.unlocked()) return null;
+        var actor = gripAt(x, y);
+        if (actor != null && !actor.fromParty()) {
+            return new NurseryTransfer(true, source.yard(), source.slot(), actor.slot() == 1,
+                    source.id(), actor.id(), -1);
+        }
+        int vacancy = NurseryPcLayout.habitatTarget(x, y, true, yard.parentA() != null, yard.parentB() != null);
+        return vacancy < 0 ? null : new NurseryTransfer(true, source.yard(), source.slot(), vacancy == 1, source.id());
     }
 
     private void clearGesture() {
@@ -1312,16 +1320,21 @@ public class DaycareScreen extends Screen {
             drawInspectorInfo(g, nature, ability, moves, false);
         } else {
             boolean iv = inspector == Inspector.IV;
+            var partyEntry = source.fromParty() ? partySlot(source.slot()) : null;
+            List<Integer> minimums = partyEntry != null ? partyEntry.minimums() : preview == null ? null : preview.minimums();
             List<Stat> stats = List.of(Stats.HP, Stats.ATTACK, Stats.DEFENCE, Stats.SPECIAL_ATTACK, Stats.SPECIAL_DEFENCE, Stats.SPEED);
-            NurseryPcNativeText.stats(iv, field -> {
+            NurseryPcNativeText.stats(true, field -> {
+                if (!iv) {
+                    drawNativePcText(g, field, offspringStatLabel(field.key(), minimums));
+                    return;
+                }
                 if (field.key().startsWith("ui.")) {
                     drawNativePcText(g, field, Component.translatable("cobblemon." + field.key()));
                     return;
                 }
                 int i = field.key().charAt(4) - '0';
                 Stat stat = stats.get(i);
-                int value = party == null ? (iv ? preview.ivs() : preview.evs()).get(i)
-                        : iv ? party.getIvs().getEffectiveBattleIV(stat) : party.getEvs().getOrDefault(stat);
+                int value = party == null ? preview.ivs().get(i) : party.getIvs().getEffectiveBattleIV(stat);
                 var number = Component.literal(Integer.toString(value));
                 if (party != null && iv && !java.util.Objects.equals(party.getIvs().get(stat), value)) {
                     number.withStyle(net.minecraft.ChatFormatting.ITALIC);
@@ -1411,9 +1424,7 @@ public class DaycareScreen extends Screen {
     }
 
     Inspector offspringInspectorPage() {
-        // Preserve the ordinary Pokémon's EV page preference on hover. The
-        // offspring has no EV page, so show Minimum IVs immediately instead.
-        return inspector == Inspector.EV ? Inspector.IV : inspector;
+        return inspector;
     }
 
     private void drawOffspringInspector(GuiGraphics g, DaycareYardPayload yard, DaycareEggPreviewPayload offspring,
@@ -1438,7 +1449,7 @@ public class DaycareScreen extends Screen {
             var moves = offspringEggMoveLabels(offspring);
             drawInspectorInfo(g, nature, unknown, moves, true);
         } else {
-            var minimums = offspringMinimums(yard);
+            var minimums = inspector == Inspector.MINIMUM ? offspringMinimums(yard) : null;
             NurseryPcNativeText.stats(true,
                     field -> drawNativePcText(g, field, offspringStatLabel(field.key(), minimums)));
         }
@@ -1558,21 +1569,6 @@ public class DaycareScreen extends Screen {
         // The outer GUI pose alone adapts the local 349x205 canvas to a smaller viewport.
         RenderHelperKt.drawScaledText(g, draw.large() ? nativeLargeFont() : null, text, draw.x(), draw.y(),
                 draw.scale(), 1F, Integer.MAX_VALUE, draw.color(), draw.centered(), draw.shadow(), null, null);
-    }
-
-    private void drawPcStats(GuiGraphics g, DaycarePartyPokemonPayload slot) {
-        drawStockCentered(g, "IV", 50, 105, 15, PC_MINT);
-        drawStockCentered(g, "EV", 69, 105, 17, PC_MINT);
-        String[] labels = java.util.stream.IntStream.range(0,6).mapToObj(i -> translated("stat_"+i).getString()).toArray(String[]::new);
-        int[] iv = {slot.hpIv(),slot.attackIv(),slot.defenceIv(),slot.specialAttackIv(),slot.specialDefenceIv(),slot.speedIv()};
-        int[] ev = {slot.hpEv(),slot.attackEv(),slot.defenceEv(),slot.specialAttackEv(),slot.specialDefenceEv(),slot.speedEv()};
-        for (int i = 0; i < labels.length; i++) {
-            int y = 114 + i * 8;
-            if ((i & 1) == 0) g.fill(17, y, 78, y + 8, 0x4420323B);
-            drawAdaptiveText(g, labels[i], 18, y, 21, PC_SOFT, false);
-            drawAdaptiveText(g, Integer.toString(iv[i]), 43, y, 15, PC_TEXT, true);
-            drawAdaptiveText(g, Integer.toString(ev[i]), 60, y, 18, PC_TEXT, true);
-        }
     }
 
     private void drawPcEggDetails(GuiGraphics g, DaycareEggPreviewPayload egg) {
@@ -3437,23 +3433,23 @@ public class DaycareScreen extends Screen {
         DaycareLayout.Rect panel = layout.statsPanelRect();
         int x = panel.x();
         int y = panel.y() + 2;
-        int ivCenter = x + 30, evCenter = x + 47;
+        int ivCenter = x + 30, minimumCenter = x + 47;
         drawStockCentered(graphics, "IV", ivCenter, y, 14, 0xFFFFFFFF);
-        drawStockCentered(graphics, "EV", evCenter, y, 17, 0xFFFFFFFF);
+        drawStockCentered(graphics, "Min", minimumCenter, y, 17, 0xFFFFFFFF);
         if (slot == null || !slot.occupied()) return;
 
         String[] labels = {"HP", "Atk", "Def", "SpA", "SpD", "Spe"};
         String[] ivs = statValues(slot, DaycarePartyPokemonPayload::hpIv, DaycarePartyPokemonPayload::attackIv,
                 DaycarePartyPokemonPayload::defenceIv, DaycarePartyPokemonPayload::specialAttackIv,
                 DaycarePartyPokemonPayload::specialDefenceIv, DaycarePartyPokemonPayload::speedIv);
-        String[] evs = statValues(slot, DaycarePartyPokemonPayload::hpEv, DaycarePartyPokemonPayload::attackEv,
-                DaycarePartyPokemonPayload::defenceEv, DaycarePartyPokemonPayload::specialAttackEv,
-                DaycarePartyPokemonPayload::specialDefenceEv, DaycarePartyPokemonPayload::speedEv);
+        String[] floors = statValues(slot, DaycarePartyPokemonPayload::hpMinimum, DaycarePartyPokemonPayload::attackMinimum,
+                DaycarePartyPokemonPayload::defenceMinimum, DaycarePartyPokemonPayload::specialAttackMinimum,
+                DaycarePartyPokemonPayload::specialDefenceMinimum, DaycarePartyPokemonPayload::speedMinimum);
         for (int row = 0; row < labels.length; row++) {
             int line = y + (row + 1) * 8;
             drawAdaptiveText(graphics, labels[row], x + 4, line, 20, 0xFFE5E0E6, false);
             drawAdaptiveText(graphics, ivs[row], ivCenter - 7, line, 14, 0xFFFFFFFF, true);
-            drawAdaptiveText(graphics, evs[row], evCenter - 9, line, 18, 0xFFFFFFFF, true);
+            drawAdaptiveText(graphics, floors[row].equals("0") ? "—" : floors[row], minimumCenter - 9, line, 18, 0xFFFFFFFF, true);
         }
     }
 

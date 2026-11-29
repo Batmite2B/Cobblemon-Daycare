@@ -57,18 +57,36 @@ public final class IvInheritanceService {
 
     public static Map<String, Integer> guaranteedMinimums(ParentSnapshot a, ParentSnapshot b,
                                                            BreedingItemSnapshot itemA, BreedingItemSnapshot itemB) {
-        var savedA = InheritedIvMinimums.fromPokemonNbt(a.pokemonData());
-        var savedB = InheritedIvMinimums.fromPokemonNbt(b.pokemonData());
-        String statA = powerItemStat(itemA);
-        String statB = powerItemStat(itemB);
+        var minimums = new LinkedHashMap<>(minimumsForParent(InheritedIvMinimums.fromPokemonNbt(a.pokemonData()),
+                itemA, stat -> getIv(a, stat)));
+        minimumsForParent(InheritedIvMinimums.fromPokemonNbt(b.pokemonData()), itemB, stat -> getIv(b, stat))
+                .forEach((stat, floor) -> minimums.merge(stat, floor, Math::max));
+        return Map.copyOf(minimums);
+    }
+
+    static Map<String, Integer> minimumsForParent(Map<String, Integer> saved, BreedingItemSnapshot item,
+                                                   java.util.function.ToIntFunction<String> actualIv) {
+        String forced = powerItemStat(item);
         Map<String, Integer> result = new LinkedHashMap<>();
         for (String stat : STAT_ORDER) {
-            int floor = Math.max(savedA.getOrDefault(stat, 0), savedB.getOrDefault(stat, 0));
-            if (stat.equals(statA)) floor = Math.max(floor, getIv(a, stat));
-            if (stat.equals(statB)) floor = Math.max(floor, getIv(b, stat));
+            int floor = saved.getOrDefault(stat, 0);
+            if (stat.equals(forced)) floor = Math.max(floor, actualIv.applyAsInt(stat));
             if (floor > 0) result.put(stat, Math.min(floor, 31));
         }
         return Map.copyOf(result);
+    }
+
+    public static List<Integer> minimumsForPokemon(com.cobblemon.mod.common.pokemon.Pokemon pokemon) {
+        var stats = List.of(com.cobblemon.mod.common.api.pokemon.stats.Stats.HP,
+                com.cobblemon.mod.common.api.pokemon.stats.Stats.ATTACK,
+                com.cobblemon.mod.common.api.pokemon.stats.Stats.DEFENCE,
+                com.cobblemon.mod.common.api.pokemon.stats.Stats.SPECIAL_ATTACK,
+                com.cobblemon.mod.common.api.pokemon.stats.Stats.SPECIAL_DEFENCE,
+                com.cobblemon.mod.common.api.pokemon.stats.Stats.SPEED);
+        var floors = minimumsForParent(InheritedIvMinimums.fromPersistentData(pokemon.getPersistentData()),
+                BreedingItemSnapshot.fromStack(pokemon.heldItem()),
+                stat -> pokemon.getIvs().getOrDefault(stats.get(STAT_ORDER.indexOf(stat))));
+        return STAT_ORDER.stream().map(stat -> floors.getOrDefault(stat, 0)).toList();
     }
 
     private static String powerItemStat(BreedingItemSnapshot item) {

@@ -41,7 +41,11 @@ public final class InheritedIvMinimums {
     }
 
     public static Map<String, Integer> fromPokemonNbt(CompoundTag pokemonData) {
-        return load(pokemonData.getCompound(COBBLEMON_PERSISTENT_DATA).getCompound(POKEMON_KEY));
+        return fromPersistentData(pokemonData.getCompound(COBBLEMON_PERSISTENT_DATA));
+    }
+
+    public static Map<String, Integer> fromPersistentData(CompoundTag persistentData) {
+        return load(persistentData.getCompound(POKEMON_KEY));
     }
 
     public static void writeToPersistentData(CompoundTag persistentData, Map<String, Integer> values) {

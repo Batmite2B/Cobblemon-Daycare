@@ -456,43 +456,55 @@ public final class NurseryService {
         if (!move.hasValidIndices()) return new ActionResult(false, "Invalid move destination.");
         NurserySavedData saved = getOrCreateSavedData(player.server);
         NurseryPlayerState state = refreshYards(player);
-        if (state.selectedYardIndex() != move.yardIndex() || !isYardUnlocked(state, move.yardIndex())) {
+        if (state.selectedYardIndex() != move.yardIndex()) {
+            return new ActionResult(false, "Select the habitat first.");
+        }
+        PlayerPartyStore party = getPartyStore(player);
+        Pokemon partyPokemon = party.get(move.partySlot());
+        if (move.reordersParty()) {
+            Pokemon source = party.get(move.partySourceSlot());
+            if (!move.matches(pokemonId(source), pokemonId(partyPokemon))) {
+                return new ActionResult(false, "The Pokemon or party slot changed. Try again.");
+            }
+            var result = NurseryPartyMutation.reorder(player, party, move.partySourceSlot(),
+                    move.partySlot(), source, partyPokemon);
+            return result == PartyMutationGuard.Result.COMMITTED ? new ActionResult(true, "")
+                    : rejectedTransfer(result, move.expectedPokemonId());
+        }
+        if (!isYardUnlocked(state, move.yardIndex())) {
             return new ActionResult(false, "Select an unlocked habitat first.");
         }
 
         NurseryYardRecord yard = state.findYard(move.yardIndex()).orElse(NurseryYardRecord.empty(move.yardIndex()));
         ParentSnapshot parent = move.parentB() ? yard.parentB() : yard.parentA();
-        PlayerPartyStore party = getPartyStore(player);
-        Pokemon partyPokemon = party.get(move.partySlot());
+        UUID parentId = parent == null ? null : parent.originalPokemonId();
+        UUID partyId = pokemonId(partyPokemon);
+        if (!(move.toHabitat() ? move.matches(partyId, parentId) : move.matches(parentId, partyId))) {
+            return new ActionResult(false, "The Pokemon or target space changed. Try again.");
+        }
 
-        if (move.toHabitat()) {
-            if (!move.matches(partyPokemon == null ? null : partyPokemon.getUuid(), parent != null)) {
-                return new ActionResult(false, "The Pokemon or target space changed. Try again.");
-            }
-            ParentSnapshot snapshot = ParentSnapshot.fromPokemon(player.server.registryAccess(), partyPokemon);
-            BreedingItemSnapshot item = BreedingItemSnapshot.fromStack(partyPokemon.heldItem());
-            NurseryPlayerState next = state.upsertYard(yard.withParentAt(move.parentB(), snapshot, item));
-            var transfer = new NurseryPartyMutation(player, party, move.partySlot(), partyPokemon).apply(false);
-            if (transfer != PartyMutationGuard.Result.COMMITTED) return rejectedTransfer(transfer, move.expectedPokemonId());
-            saved.put(next);
-        } else {
-            if (!move.matches(parent == null ? null : parent.originalPokemonId(), partyPokemon != null)) {
-                return new ActionResult(false, "The Pokemon or party slot changed. Try again.");
-            }
-            if (partyContains(party, parent.originalPokemonId())) {
+        Pokemon restored = null;
+        if (parent != null) {
+            if (partyContains(party, parentId)) {
                 return new ActionResult(false, "That Pokemon is already in your party.");
             }
-            Pokemon restored = restorePokemon(player, parent);
-            if (!parent.originalPokemonId().equals(restored.getUuid())) {
+            restored = restorePokemon(player, parent);
+            if (!parentId.equals(restored.getUuid())) {
                 return new ActionResult(false, "Could not restore that Pokemon.");
             }
-            NurseryPlayerState next = state.upsertYard(yard.withParentAt(move.parentB(), null, BreedingItemSnapshot.EMPTY));
-            var transfer = new NurseryPartyMutation(player, party, move.partySlot(), restored).apply(true);
-            if (transfer != PartyMutationGuard.Result.COMMITTED) return rejectedTransfer(transfer, move.expectedPokemonId());
-            saved.put(next);
         }
+        ParentSnapshot snapshot = partyPokemon == null ? null
+                : ParentSnapshot.fromPokemon(player.server.registryAccess(), partyPokemon);
+        BreedingItemSnapshot item = partyPokemon == null ? BreedingItemSnapshot.EMPTY
+                : BreedingItemSnapshot.fromStack(partyPokemon.heldItem());
+        NurseryPlayerState next = state.upsertYard(yard.withParentAt(move.parentB(), snapshot, item));
+        var transfer = NurseryPartyMutation.replace(player, party, move.partySlot(), partyPokemon, restored);
+        if (transfer != PartyMutationGuard.Result.COMMITTED) return rejectedTransfer(transfer, move.expectedPokemonId());
+        saved.put(next);
         return new ActionResult(true, "");
     }
+
+    private static UUID pokemonId(Pokemon pokemon) { return pokemon == null ? null : pokemon.getUuid(); }
 
     private static ActionResult rejectedTransfer(PartyMutationGuard.Result result, UUID id) {
         if (result == PartyMutationGuard.Result.INCONSISTENT) {
@@ -767,6 +779,7 @@ public final class NurseryService {
                     ? ""
                     : pokemon.heldItem().getItemHolder().unwrapKey().orElseThrow().location().toString();
 
+                var minimums = bat.cobblemondaycare.breeding.service.IvInheritanceService.minimumsForPokemon(pokemon);
                 return new DaycarePartySlotView(
                     slotIndex,
                     true,
@@ -782,12 +795,12 @@ public final class NurseryService {
                     pokemon.getIvs().getOrDefault(Stats.SPECIAL_ATTACK),
                     pokemon.getIvs().getOrDefault(Stats.SPECIAL_DEFENCE),
                     pokemon.getIvs().getOrDefault(Stats.SPEED),
-                    pokemon.getEvs().getOrDefault(Stats.HP),
-                    pokemon.getEvs().getOrDefault(Stats.ATTACK),
-                    pokemon.getEvs().getOrDefault(Stats.DEFENCE),
-                    pokemon.getEvs().getOrDefault(Stats.SPECIAL_ATTACK),
-                    pokemon.getEvs().getOrDefault(Stats.SPECIAL_DEFENCE),
-                    pokemon.getEvs().getOrDefault(Stats.SPEED)
+                    minimums.get(0),
+                    minimums.get(1),
+                    minimums.get(2),
+                    minimums.get(3),
+                    minimums.get(4),
+                    minimums.get(5)
                 );
             })
             .toList();
@@ -997,12 +1010,12 @@ public final class NurseryService {
         int specialAttackIv,
         int specialDefenceIv,
         int speedIv,
-        int hpEv,
-        int attackEv,
-        int defenceEv,
-        int specialAttackEv,
-        int specialDefenceEv,
-        int speedEv
+        int hpMinimum,
+        int attackMinimum,
+        int defenceMinimum,
+        int specialAttackMinimum,
+        int specialDefenceMinimum,
+        int speedMinimum
     ) {
     }
 
