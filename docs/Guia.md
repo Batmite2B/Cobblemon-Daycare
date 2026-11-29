@@ -36,7 +36,7 @@ Al nacer, cada atributo recibe un IV de 0 a 31. Cuanto más alto sea el IV, mayo
 
   ![Pesa recia equipada y 12 PS en la vista previa](screenshots/power-weight-minimum-ivs.png)
 
-  El mínimo pertenece a la pareja actual y depende de sus objetos. No se guarda por jugador ni pasa a otra pareja. Cambiar de pareja o quitar el objeto solo afecta a huevos futuros.
+  La cría conserva sus IVs mínimos y los transmite aunque no lleve un objeto recio, incluso si la cría es de otra especie. Un IV más alto no se convierte en el nuevo mínimo hasta que uses a ese Pokémon para criar con el objeto recio correspondiente. Si los progenitores tienen mínimos distintos para el mismo atributo, se aplica el más alto.
 
 - **Lazo Destino.** Aumenta de tres a cinco la cantidad de atributos de los que se pueden heredar IV de los padres. No garantiza IV perfectos.
 - **Piedra Eterna.** Si solo uno de los padres la lleva, la cría hereda su naturaleza. Si ambos la llevan y tienen naturalezas distintas, puede heredar cualquiera de las dos.
