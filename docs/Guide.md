@@ -43,11 +43,23 @@ An individual value (IV) is a number from 0 to 31 that a Pokémon receives at bi
 - **Egg Moves:** The offspring can inherit compatible Egg Moves known by its parents. The terminal can display up to four.
 - **Ability and Poké Ball:** These can be inherited, but the exact outcome depends on the parents. The terminal does not guarantee a particular ability.
 
+## Masuda method
+
+Breed Pokémon originally caught or hatched by two different players to improve the shiny chance. With the default odds, each egg has about a **1 in 683** chance instead of 1 in 4096. The terminal shows the current odds below the breeding status. Trades don't change a Pokémon's original trainer. Parents do not need to be shiny.
+
+## Mirror Herb
+
+1. Give a Mirror Herb to the Pokémon you want to teach, and leave one of its active move slots empty.
+2. Put it in a habitat with another Pokémon that knows an eligible Egg Move. The two Pokémon do not need to be compatible for breeding.
+3. With breeding stopped, press **Teach**. One eligible move is learned per click; the herb is not consumed, and the donor keeps its move.
+
+Only one of the two Pokémon should hold a Mirror Herb.
+
 ## Habitats and progress
 
 The first habitat is unlocked by default. The terminal has four habitat tabs, and each unlocked habitat can run its own pair. Select a locked tab to see its price. Servers can configure those prices. The terminal’s heart indicates active breeding; the exclamation mark indicates that the egg tray needs attention.
 
-Habitats 2, 3, and 4 cost **64, 128, and 192 Relic Coins** by default. No extra economy mod is needed.
+Habitats 2, 3, and 4 cost **16, 32, and 64 Relic Coins** by default. No extra economy mod is needed.
 
 ## Incubation Nests
 

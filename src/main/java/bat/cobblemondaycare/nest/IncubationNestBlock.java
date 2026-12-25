@@ -276,6 +276,7 @@ public final class IncubationNestBlock extends Block implements EntityBlock {
         if (nest.insert(index,player.getUUID(),seat)) {
             held.shrink(1);
             nest.changedAndSync();
+            nest.sparklePlaced(index);
             player.getInventory().setChanged();
             status(player,seat.readyAt(),now,nest);
         } else if (eggOwner!=null) {
@@ -352,9 +353,13 @@ public final class IncubationNestBlock extends Block implements EntityBlock {
             return;
         }
         if (now<seat.readyAt()) { status(player,seat.readyAt(),now,nest); return; }
+        net.minecraft.world.phys.Vec3 shinyPosition = data.shiny() ? nest.shinyPosition(index) : null;
         var result=NurseryEggHatchingService.hatchIncubated(player,data,seat.hatchId());
         if (result.success() && nest.clear(index,seat)) {
-            if (level instanceof net.minecraft.server.level.ServerLevel server) NestHatchSounds.play(server,pos);
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                NestHatchSounds.play(server,pos);
+                if (shinyPosition != null) NestShinyParticles.send(server, shinyPosition, true);
+            }
             message(player,"hatched",result.pokemon().getSpecies().getTranslatedName());
         } else message(player,"storage");
     }
@@ -368,9 +373,9 @@ public final class IncubationNestBlock extends Block implements EntityBlock {
         };
     }
 
-    private static void status(Player player,long deadline,long now,
+    private static void status(ServerPlayer player,long deadline,long now,
                                IncubationNestBlockEntity nest) {
-        player.displayClientMessage(NestStatusText.format(deadline, now, nest.activeWarmthMask()), true);
+        player.displayClientMessage(NestStatusText.format(deadline, now, nest.activeWarmthMask(), player.serverLevel(), nest.getBlockPos()), true);
     }
 
     private static void message(Player player,String key,Object... args) {

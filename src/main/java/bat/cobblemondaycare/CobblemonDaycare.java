@@ -3,7 +3,6 @@ package bat.cobblemondaycare;
 import bat.cobblemondaycare.config.ServerNurserySettings;
 import bat.cobblemondaycare.command.NurseryCommands;
 import bat.cobblemondaycare.config.HabitatUnlockCosts;
-import bat.cobblemondaycare.entity.HealingMachineNurseManager;
 import bat.cobblemondaycare.network.NurseryNetworking;
 import bat.cobblemondaycare.network.TerminalDisplayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +32,5 @@ public final class CobblemonDaycare implements ModInitializer {
         NurseryNetworking.register();
         TerminalDisplayNetworking.register();
         NurseryCommands.register();
-        HealingMachineNurseManager.register();
     }
 }

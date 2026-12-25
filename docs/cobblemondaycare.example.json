@@ -4,9 +4,9 @@
 
   // Prices for habitats II–IV, in order. Set a price to 0 to make it free.
   "habitatUnlockCosts": {
-    "yard2": 64,
-    "yard3": 128,
-    "yard4": 192
+    "yard2": 16,
+    "yard3": 32,
+    "yard4": 64
   },
 
   // Egg production, storage limits, Ditto and shiny odds (1 in N).
@@ -14,7 +14,8 @@
     "secondsPerEgg": 300,
     "eggsPerHabitat": 8,
     "allowDitto": true,
-    "shinyOddsDenominator": 4096
+    "shinyOddsDenominator": 4096,
+    "masudaRolls": 6
   },
 
   // Timing scales with total IVs, with a minimum. Nest capacity: 1–4 eggs.

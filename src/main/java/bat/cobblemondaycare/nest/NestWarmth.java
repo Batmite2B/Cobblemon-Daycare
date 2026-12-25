@@ -93,6 +93,12 @@ public final class NestWarmth {
         });
     }
 
+    static ShelterGeometry.Assessment shelterHint(ServerLevel level, BlockPos pos) {
+        BlockPos above = pos.above();
+        return ShelterGeometry.diagnose(above.getX(), above.getY(), above.getZ(),
+                (x, y, z) -> shelterCell(level, new BlockPos(x, y, z)));
+    }
+
     private static int shelterCell(ServerLevel level, BlockPos pos) {
         if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)) return -1;
         var state = level.getBlockState(pos);

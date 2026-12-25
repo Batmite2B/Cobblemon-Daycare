@@ -45,11 +45,11 @@ public class NurseryNurseEntity extends PathfinderMob {
 
     @Override
     public void tick() {
-        super.tick();
-        if (!level().isClientSide() && tickCount % 20 == 0 && anchorPos != null
-            && !HealingMachineNurseManager.isHealingMachine(level().getBlockState(anchorPos))) {
+        if (!level().isClientSide() && anchorPos != null) {
             discard();
+            return;
         }
+        super.tick();
     }
 
     @Override

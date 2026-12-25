@@ -108,6 +108,114 @@
         "custom_model_data": 18
       },
       "model": "cobblemondaycare:item/egg/water"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "cobblemondaycare:item/egg/fire_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "cobblemondaycare:item/egg/water_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "cobblemondaycare:item/egg/electric_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "cobblemondaycare:item/egg/ghost_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "cobblemondaycare:item/egg/bug_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "cobblemondaycare:item/egg/dark_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 25
+      },
+      "model": "cobblemondaycare:item/egg/dragon_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 26
+      },
+      "model": "cobblemondaycare:item/egg/fairy_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 27
+      },
+      "model": "cobblemondaycare:item/egg/fighting_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 28
+      },
+      "model": "cobblemondaycare:item/egg/flying_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 29
+      },
+      "model": "cobblemondaycare:item/egg/grass_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 30
+      },
+      "model": "cobblemondaycare:item/egg/ground_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 31
+      },
+      "model": "cobblemondaycare:item/egg/ice_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 32
+      },
+      "model": "cobblemondaycare:item/egg/normal_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 33
+      },
+      "model": "cobblemondaycare:item/egg/poison_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 34
+      },
+      "model": "cobblemondaycare:item/egg/psychic_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 35
+      },
+      "model": "cobblemondaycare:item/egg/rock_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 36
+      },
+      "model": "cobblemondaycare:item/egg/steel_shiny"
     }
   ]
 }

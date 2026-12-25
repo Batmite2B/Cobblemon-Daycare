@@ -31,7 +31,7 @@ public final class BreedingResultFactory {
             childIdentity.childSpeciesId(),
             childIdentity.childFormId()
         );
-        boolean shiny = shinyChanceService.rollShiny(seed);
+        boolean shiny = shinyChanceService.rollShiny(seed, a, b);
         var genetics = ivInheritanceService.roll(a, b, itemA, itemB, seed);
         return new GeneratedEggData(
             childIdentity.childSpeciesId(),

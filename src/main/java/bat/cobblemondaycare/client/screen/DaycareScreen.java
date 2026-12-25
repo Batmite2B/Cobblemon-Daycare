@@ -237,6 +237,7 @@ public class DaycareScreen extends Screen {
     }
 
     public void applyPayload(OpenDaycareScreenS2CPayload payload) {
+        boolean mirrorChanged = MirrorHerbClient.bindingChanged(this.payload, payload);
         Controls previousControls = controls();
         var oldYard = selectedYard();
         boolean endpointChanged = !this.payload.nurseryPos().equals(payload.nurseryPos());
@@ -272,7 +273,7 @@ public class DaycareScreen extends Screen {
             selectedPartySlot = -1;
         }
         pruneRenderStates();
-        if (minecraft != null && (endpointChanged || !previousControls.equals(controls()))) {
+        if (minecraft != null && (endpointChanged || mirrorChanged || !previousControls.equals(controls()))) {
             rebuildWidgets();
         } else if (habitatChanged && !helpOpen && pcFrame != null) {
             rebuildWidgets();
@@ -349,7 +350,15 @@ public class DaycareScreen extends Screen {
         mountPcInfoArrow();
     }
 
+    private void mountMirrorHerb(DaycareYardPayload yard) {
+        if (MirrorHerbClient.visible(yard)) {
+            addPcButton(new DaycareLayout.Rect(213, 171, 58, 16), "mirror_herb", false, true,
+                    MirrorHerbClient.action(payload, yard));
+        }
+    }
+
     private void mountPcActions(DaycareYardPayload yard) {
+        mountMirrorHerb(yard);
         int index = yard.yardIndex();
         if (!yard.unlocked()) {
             boolean confirming = unlockConfirming(yard);
@@ -428,7 +437,7 @@ public class DaycareScreen extends Screen {
 
     private void addPcButton(DaycareLayout.Rect rect, String key, boolean selected, boolean enabled, Runnable action) {
                 NurseryPcButton button = new NurseryPcButton(rect, key == null ? Component.empty() : translated(key), selected,
-                        key == null ? NurseryPcLayout.ButtonArt.NONE : NurseryPcLayout.ButtonArt.DOCK, false, () -> armed != null, ignored -> {
+                        key == null ? NurseryPcLayout.ButtonArt.NONE : MirrorHerbClient.buttonArt(key), false, () -> armed != null, ignored -> {
             failureVisibleUntil = 0;
             action.run();
         });
@@ -1156,13 +1165,21 @@ public class DaycareScreen extends Screen {
         String status = "incompatible".equals(key) && !yard.compatibilityReason().isBlank()
                 ? prettyReason(yard.compatibilityReason()) : translated(key).getString();
         boolean running = "BREEDING".equals(yard.visualState());
-        drawCenteredPcStatus(g, status, r, running ? 16 : r.height(),
+        drawCenteredPcStatus(g, status, r, ShinyOddsStatus.statusHeight(running ? 16 : r.height(), yard),
                 "funds".equals(key) || "prior".equals(key) ? PC_CORAL : PC_TEXT);
+        drawShinySubtitle(g, yard, r, running);
         if ("BREEDING".equals(yard.visualState())) {
             int x = r.x() + 5, y = r.y() + 17;
             g.fill(x, y, x + textWidth, y + 2, 0xFF0F1D26);
             g.fill(x, y, x + Math.round(textWidth * Math.clamp(yard.progress(), 0.0F, 1.0F)), y + 2, PC_MINT);
         }
+    }
+
+    private void drawShinySubtitle(GuiGraphics g, DaycareYardPayload yard, DaycareLayout.Rect r, boolean running) {
+        if (!ShinyOddsStatus.visible(yard)) return;
+        drawNativePcText(g, new NurseryPcNativeText.Draw("shiny", r.centerX(),
+            r.y() + ShinyOddsStatus.subtitleOffset(running), .68F, false, false, true, true, 0xFFD2D6D3),
+            Component.literal(ShinyOddsStatus.label(payload, translated("shiny").getString())));
     }
 
     private void drawCenteredPcStatus(GuiGraphics g, String value, DaycareLayout.Rect well, int height, int color) {

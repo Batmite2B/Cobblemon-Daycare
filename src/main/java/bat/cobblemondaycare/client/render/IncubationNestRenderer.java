@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.CustomModelData;
 public final class IncubationNestRenderer implements BlockEntityRenderer<IncubationNestBlockEntity> {
     private final ItemRenderer items;
     private final NestWiggleSound wiggleSound=new NestWiggleSound();
-    private final ItemStack[] models=new ItemStack[19];
+    private final ItemStack[] models=new ItemStack[37];
 
     public IncubationNestRenderer(BlockEntityRendererProvider.Context context) { items=context.getItemRenderer(); }
     @Override public void render(IncubationNestBlockEntity nest,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {

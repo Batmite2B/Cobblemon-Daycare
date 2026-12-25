@@ -3,11 +3,12 @@
 | Setting | Default | Accepted values |
 | --- | --- | --- |
 | `habitatUnlockItem` | `cobblemon:relic_coin` | Registered item ID, e.g. `minecraft:emerald` |
-| `habitatUnlockCosts.yard2`, `yard3`, `yard4` | 64, 128, 192 | 0–1,000,000 each |
+| `habitatUnlockCosts.yard2`, `yard3`, `yard4` | 16, 32, 64 | 0–1,000,000 each |
 | `breeding.secondsPerEgg` | 300 | 1–86,400 seconds |
 | `breeding.eggsPerHabitat` | 8 | 1–64 stored eggs per habitat |
 | `breeding.allowDitto` | true | true / false |
 | `breeding.shinyOddsDenominator` | 4096 | 1–1,000,000, as a 1-in-N chance |
+| `breeding.masudaRolls` | 6 | 1–64 total shiny rolls for distinct original player trainers; 1 disables |
 | `incubation.secondsPerPerfectIv` | 180 | 0–3,600 seconds per 31 IV points |
 | `incubation.minimumSeconds` | 60 | 1–21,600 seconds |
 | `incubation.eggsPerNest` | 4 | 1–4 |

@@ -43,11 +43,23 @@ Al nacer, cada atributo recibe un IV de 0 a 31. Cuanto más alto sea el IV, mayo
 - **Movimientos huevo.** La cría puede heredar movimientos compatibles que conozcan los padres. La terminal muestra hasta cuatro.
 - **Habilidad y Poké Ball.** Pueden heredarse, pero el resultado depende de los padres. La terminal no garantiza una habilidad concreta.
 
+## Método Masuda
+
+Cría Pokémon cuyos entrenadores originales sean dos jugadores distintos para mejorar la probabilidad shiny. Con la configuración predeterminada, cada huevo tiene aproximadamente **1 entre 683** en vez de 1 entre 4096. La terminal muestra la probabilidad debajo del estado de crianza. Un intercambio no cambia el entrenador original. Los padres no necesitan ser shiny.
+
+## Hierba Copia (Mirror Herb)
+
+1. Equipa una Hierba Copia al Pokémon que quieres enseñar y deja un espacio libre entre sus movimientos activos.
+2. Ponlo en un patio con otro Pokémon que conozca un movimiento huevo válido. No necesitan ser compatibles para criar.
+3. Con la crianza detenida, pulsa **Enseñar**. Aprende un movimiento válido por clic; la hierba no se consume y el otro Pokémon conserva su movimiento.
+
+Solo uno de los dos Pokémon debe llevar Hierba Copia.
+
 ## Patios y progreso
 
 El primer patio está desbloqueado. La terminal tiene cuatro pestañas y cada patio desbloqueado puede criar con su propia pareja. Selecciona una pestaña bloqueada para ver el precio. Los servidores pueden ajustar estos precios. El corazón de la terminal indica crianza activa y el signo de exclamación avisa de que hay que recoger huevos.
 
-Los patios 2, 3 y 4 cuestan **64, 128 y 192 monedas reliquia** por defecto. No necesitas un mod de economía adicional.
+Los patios 2, 3 y 4 cuestan **16, 32 y 64 monedas reliquia** por defecto. No necesitas un mod de economía adicional.
 
 ## Nidos de Incubación
 
