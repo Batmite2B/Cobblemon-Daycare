@@ -12,9 +12,13 @@
   "gui.cobblemondaycare.nest.recovered": "Egg recovered. Its incubation time is preserved.",
   "gui.cobblemondaycare.nest.remaining_boosted": "About %s left · %s · +%s%% incubation speed",
   "gui.cobblemondaycare.nest.remaining_normal": "%s | %s",
-  "gui.cobblemondaycare.nest.remaining_details": "\u2248%s | +%s%% (%s)",
+  "gui.cobblemondaycare.nest.remaining_details": "≈%s | +%s%% (%s)",
   "gui.cobblemondaycare.nest.boost_room": "Shelter: +%s%%",
-  "gui.cobblemondaycare.nest.boost_room_missing": "Shelter: Not found",
+  "gui.cobblemondaycare.nest.boost_room_roof": "Shelter: Needs a solid roof",
+  "gui.cobblemondaycare.nest.boost_room_sides": "Shelter: %s of 3 sides covered",
+  "gui.cobblemondaycare.nest.boost_room_unverified": "Shelter: Can't check yet",
+  "gui.cobblemondaycare.nest.boost_room_pending": "Shelter: Ready",
+  "gui.cobblemondaycare.nest.boost_room_disabled": "Shelter bonus disabled",
   "gui.cobblemondaycare.nest.boost_light": "Light: +%s%%",
   "gui.cobblemondaycare.nest.boost_light_missing": "Light: Not found",
   "gui.cobblemondaycare.nest.boost_caregiver": "Caregiver: +%s%%",
@@ -259,5 +263,6 @@
   "gui.cobblemondaycare.help.attributes_minimum": "Minimum IVs",
   "gui.cobblemondaycare.help.attributes_hp_example": "HP 23",
   "gui.cobblemondaycare.pc.hopper_enable": "Enable hopper export",
-  "gui.cobblemondaycare.pc.hopper_disable": "Disable hopper export"
+  "gui.cobblemondaycare.pc.hopper_disable": "Disable hopper export",
+  "gui.cobblemondaycare.pc.mirror_herb": "Teach"
 }

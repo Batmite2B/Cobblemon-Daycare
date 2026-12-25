@@ -15,11 +15,11 @@ class HabitatUnlockCostsTest {
     void legacyAndMissingValuesUsePerYardDefaults() {
         var warnings = new ArrayList<String>();
         var prices = HabitatUnlockCosts.parse("{\"otherSetting\":true}", warnings::add);
-        assertPrices(prices, 0, 64, 128, 192);
+        assertPrices(prices, 0, 16, 32, 64);
         assertEquals(1, warnings.size());
         warnings.clear();
         assertPrices(HabitatUnlockCosts.parse("{\"habitatUnlockCosts\":{\"yard3\":99}}", warnings::add),
-                0, 64, 99, 192);
+                0, 16, 99, 64);
         assertEquals(2, warnings.size());
     }
 
@@ -35,11 +35,11 @@ class HabitatUnlockCostsTest {
     void invalidCostFallsBackIndividuallyAndMalformedDocumentUsesDefaults() {
         var warnings = new ArrayList<String>();
         var prices = HabitatUnlockCosts.parse("{\"habitatUnlockCosts\":{\"yard2\":-1,\"yard3\":1.5,\"yard4\":1000001}}", warnings::add);
-        assertPrices(prices, 0, 64, 128, 192);
+        assertPrices(prices, 0, 16, 32, 64);
         assertEquals(3, warnings.size());
         assertPrices(HabitatUnlockCosts.parse("{\"habitatUnlockCosts\":{\"yard2\":\"55\",\"yard3\":21,\"yard4\":false}}", warnings::add),
-                0, 64, 21, 192);
-        assertPrices(HabitatUnlockCosts.parse("{", warnings::add), 0, 64, 128, 192);
+                0, 16, 21, 64);
+        assertPrices(HabitatUnlockCosts.parse("{", warnings::add), 0, 16, 32, 64);
     }
 
     @Test
@@ -49,12 +49,12 @@ class HabitatUnlockCostsTest {
         Path file = folder.resolve("cobblemondaycare.json");
         var warnings = new ArrayList<String>();
         try {
-            assertPrices(HabitatUnlockCosts.load(file, warnings::add), 0, 64, 128, 192);
+            assertPrices(HabitatUnlockCosts.load(file, warnings::add), 0, 16, 32, 64);
             assertTrue(Files.isRegularFile(file));
             assertTrue(warnings.isEmpty());
             String current = "{ \"unrelated\": true, \"habitatUnlockCosts\": {\"yard2\": 0} }\n";
             Files.writeString(file, current);
-            assertPrices(HabitatUnlockCosts.load(file, warnings::add), 0, 0, 128, 192);
+            assertPrices(HabitatUnlockCosts.load(file, warnings::add), 0, 0, 32, 64);
             assertEquals(current, Files.readString(file));
         } finally {
             Files.deleteIfExists(file);

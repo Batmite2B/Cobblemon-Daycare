@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.Collections;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import bat.cobblemondaycare.nursery.model.GeneratedEggData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -41,6 +43,7 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         }
     }
     private final Seat[] seats = new Seat[NestIncubation.SEATS];
+    private int shinySeats;
     private final int[] visible = new int[NestIncubation.SEATS];
     private final int[] sizes = {32,32,32,32};
     private final int[] motionSeeds = new int[NestIncubation.SEATS];
@@ -93,7 +96,10 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         var egg=NurseryEggItem.readEggData(seat.stack()).orElse(null);
         sizes[index]=egg==null ? NestLifeVisual.MAX_TIER : NestLifeVisual.sizeTier(egg.ivs());
         motionSeeds[index]=NestLifeVisual.seed(seat.hatchId());
-        visible[index]=appearance(seat.stack());
+        boolean shiny = egg != null && egg.shiny();
+        shinySeats = shiny ? (shinySeats |= 1 << index) : (shinySeats &= ~(1 << index));
+        int baseAppearance = appearance(seat.stack(), egg);
+        visible[index] = NestShinyVisual.model(baseAppearance, shiny);
     }
 
     public boolean insert(int index, UUID user, Seat seat) {
@@ -129,8 +135,7 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         publicIntake = snapshot.publicIntake();
     }
     public void commitIntake() {
-        for (int i=0; i<seats.length; i++) if (seats[i]!=null) deriveVisual(i, seats[i]);
-        changedAndSync();
+        finishAutomatedIntake();
     }
     // Return true iff one egg would fit; simulation never changes ownership, seats or sync state.
     public boolean acceptAutomatedEgg(ItemStack source, boolean simulate) {
@@ -155,10 +160,50 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         return true;
     }
 
+    private void finishAutomatedIntake() {
+        int added = 0;
+        for (int i = 0; i < seats.length; i++) {
+            if (seats[i] != null) {
+                if (visible[i] == 0) added |= 1 << i;
+                deriveVisual(i, seats[i]);
+            }
+        }
+        changedAndSync();
+        for (int i = 0; i < seats.length; i++) if ((added & shinySeats & 1 << i) != 0) sparklePlaced(i);
+    }
+
+    void sparklePlaced(int index) {
+        if ((shinySeats & 1 << index) == 0 || !(level instanceof ServerLevel server)) return;
+        Vec3 position = shinyPosition(index);
+        if (position != null) NestShinyParticles.send(server, position, false);
+    }
+
+    Vec3 shinyPosition(int index) {
+        int mask = seatMask();
+        int turn = NestOutline.turn(getBlockState().getValue(IncubationNestBlock.FACING));
+        for (NestLayout.Pose pose : NestLayout.poses(mask)) {
+            if (pose.slot() != index) continue;
+            NestLayout.Pose sized = NestLayout.sized(pose, sizeTier(index), mask);
+            Vec3 position = NestOutline.point(sized.modelToNest(8.0, 11.0, 8.0), turn);
+            return position.add(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+        }
+        return null;
+    }
+
+    private void tickShiny(ServerLevel server) {
+        if (shinySeats == 0) return;
+        long tick = server.getGameTime();
+        for (int i = 0; i < seats.length; i++) {
+            if ((shinySeats & 1 << i) != 0 && NestShinyVisual.ambientTick(tick, worldPosition.asLong(), i)
+                    && System.currentTimeMillis() - seats[i].insertedAt() >= 1500L) sparklePlaced(i);
+        }
+    }
+
     public boolean clear(int index, Seat expected) {
         if (seats[index] != expected) return false;
         seats[index] = null;
         visible[index] = 0;
+        shinySeats &= ~(1 << index);
         sizes[index] = NestLifeVisual.MAX_TIER;
         if (!occupied()) {
             owner = null;
@@ -244,7 +289,9 @@ public final class IncubationNestBlockEntity extends BlockEntity {
     private static final int BONUS_RECHECK_TICKS = 60 * 20;
 
     static void tickWarmth(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, IncubationNestBlockEntity nest) {
-        if (nest.warmthMask == 0 || !(level instanceof ServerLevel server)) return;
+        if (!(level instanceof ServerLevel server)) return;
+        nest.tickShiny(server);
+        if (nest.warmthMask == 0) return;
         long tick = level.getGameTime();
         if (tick - nest.warmthSeenTick > 1) {
             nest.resetWarmth();
@@ -304,7 +351,7 @@ public final class IncubationNestBlockEntity extends BlockEntity {
             // Relative time and cosmetic values only. Never send the egg NBT, owner or hatch UUID.
             int[] items=tag.getIntArray("display");
             Arrays.fill(visible,0);
-            for (int i=0;i<visible.length && i<items.length;i++) visible[i]=Math.clamp(items[i],0,18);
+            for (int i=0;i<visible.length && i<items.length;i++) visible[i]=NestShinyVisual.visibleModel(items[i]);
             var scale=tag.getIntArray("size");
             var seeds=tag.getIntArray("shake");
             var time=tag.getLongArray("time");
@@ -319,6 +366,7 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         publicIntake = owner == null && tag.getBoolean("public_intake");
         Arrays.fill(seats,null);
+        shinySeats = 0;
         Arrays.fill(visible,0);
         for (int i=0;i<seats.length;i++) {
             if (!tag.contains("seat_"+i,Tag.TAG_COMPOUND)) continue;
@@ -347,10 +395,9 @@ public final class IncubationNestBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    private static int appearance(ItemStack stack) {
+    private static int appearance(ItemStack stack, GeneratedEggData egg) {
         var model=stack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (model!=null && model.value()>=1 && model.value()<=18) return model.value();
-        var egg=NurseryEggItem.readEggData(stack).orElse(null);
         return egg == null ? 13 : NurseryEggAppearanceResolver.resolve(egg.childSpeciesId(),egg.childFormId()).modelData();
     }
 }

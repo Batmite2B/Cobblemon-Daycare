@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public record HabitatUnlockCosts(int yard2, int yard3, int yard4) {
     public static final String FILE_NAME = "cobblemondaycare.json";
     public static final int MAX_COST = 1_000_000;
-    public static final HabitatUnlockCosts DEFAULT = new HabitatUnlockCosts(64, 128, 192);
+    public static final HabitatUnlockCosts DEFAULT = new HabitatUnlockCosts(16, 32, 64);
     private static final String GROUP = "habitatUnlockCosts";
 
     public int forYardIndex(int yardIndex) {

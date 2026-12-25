@@ -140,6 +140,7 @@ public final class NurseryNetworking {
                 openScreen(player, payload.nurseryPos(), result.message(), result.success());
             })
         );
+        MirrorHerbNetwork.register();
     }
 
     public static void openTerminal(ServerPlayer player, BlockPos pos) {
@@ -183,7 +184,7 @@ public final class NurseryNetworking {
                 ? "Unlocked yard " + (confirmedUnlockYard + 1) + "." : "";
     }
 
-    private static void openScreen(ServerPlayer player, BlockPos nurseryPos, String message, boolean success) {
+    static void openScreen(ServerPlayer player, BlockPos nurseryPos, String message, boolean success) {
         openScreen(player, nurseryPos, message, success, -1);
     }
 
@@ -258,7 +259,7 @@ public final class NurseryNetworking {
             state.selectedYardIndex(),
             state.eggTrayCapacity(),
             bat.cobblemondaycare.config.ServerNurserySettings.current().unlockItem(),
-            bat.cobblemondaycare.config.ServerNurserySettings.current().breeding().shinyOddsDenominator(),
+            bat.cobblemondaycare.breeding.service.ShinyChanceService.selectedHabitatDenominator(state),
             daycareResponseMessage(message, success, confirmedUnlockYard),
             success
         ));
@@ -340,7 +341,7 @@ public final class NurseryNetworking {
         );
     }
 
-    private static boolean canUseNursery(ServerPlayer player, BlockPos nurseryPos) {
+    static boolean canUseNursery(ServerPlayer player, BlockPos nurseryPos) {
         Session session = SESSIONS.get(player);
         boolean active = session != null;
         boolean sameDimension = active && session.dimension().equals(player.level().dimension());

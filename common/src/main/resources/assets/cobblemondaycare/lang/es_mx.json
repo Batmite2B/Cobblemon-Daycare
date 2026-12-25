@@ -12,9 +12,13 @@
   "gui.cobblemondaycare.nest.recovered": "Huevo recuperado. Conserva su tiempo de incubación.",
   "gui.cobblemondaycare.nest.remaining_boosted": "Quedan aprox. %s · %s · +%s%% de velocidad",
   "gui.cobblemondaycare.nest.remaining_normal": "%s | %s",
-  "gui.cobblemondaycare.nest.remaining_details": "\u2248%s | +%s%% (%s)",
+  "gui.cobblemondaycare.nest.remaining_details": "≈%s | +%s%% (%s)",
   "gui.cobblemondaycare.nest.boost_room": "Refugio: +%s%%",
-  "gui.cobblemondaycare.nest.boost_room_missing": "Refugio: No detectado",
+  "gui.cobblemondaycare.nest.boost_room_roof": "Refugio: Falta un techo sólido",
+  "gui.cobblemondaycare.nest.boost_room_sides": "Refugio: %s de 3 lados protegidos",
+  "gui.cobblemondaycare.nest.boost_room_unverified": "Refugio: Aún no se puede verificar",
+  "gui.cobblemondaycare.nest.boost_room_pending": "Refugio listo",
+  "gui.cobblemondaycare.nest.boost_room_disabled": "Bono de refugio desactivado",
   "gui.cobblemondaycare.nest.boost_light": "Luz: +%s%%",
   "gui.cobblemondaycare.nest.boost_light_missing": "Luz: No detectada",
   "gui.cobblemondaycare.nest.boost_caregiver": "Cuidador: +%s%%",
@@ -259,5 +263,6 @@
   "gui.cobblemondaycare.help.attributes_minimum": "IVs mínimos",
   "gui.cobblemondaycare.help.attributes_hp_example": "PS 23",
   "gui.cobblemondaycare.pc.hopper_enable": "Activar salida por tolva",
-  "gui.cobblemondaycare.pc.hopper_disable": "Desactivar salida por tolva"
+  "gui.cobblemondaycare.pc.hopper_disable": "Desactivar salida por tolva",
+  "gui.cobblemondaycare.pc.mirror_herb": "Enseñar"
 }

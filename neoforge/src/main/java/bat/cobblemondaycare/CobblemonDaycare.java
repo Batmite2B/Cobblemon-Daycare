@@ -4,7 +4,6 @@ import bat.cobblemondaycare.client.CobblemonDaycareClient;
 import bat.cobblemondaycare.command.NurseryCommands;
 import bat.cobblemondaycare.config.HabitatUnlockCosts;
 import bat.cobblemondaycare.config.ServerNurserySettings;
-import bat.cobblemondaycare.entity.HealingMachineNurseManager;
 import bat.cobblemondaycare.entity.NurseryNurseEntity;
 import bat.cobblemondaycare.nest.IncubationNestBlock;
 import bat.cobblemondaycare.nest.NestHatchSounds;
@@ -42,7 +41,7 @@ public final class CobblemonDaycare {
         NurseryNetworking.register();
         TerminalDisplayNetworking.register();
         NurseryCommands.register();
-        HealingMachineNurseManager.register();
+
         IncubationNestBlock.protectOccupiedBreaks();
         if (FMLEnvironment.dist == Dist.CLIENT) CobblemonDaycareClient.register(modBus);
     }

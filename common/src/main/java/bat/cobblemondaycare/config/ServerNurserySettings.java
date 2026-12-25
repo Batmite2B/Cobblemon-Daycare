@@ -37,7 +37,11 @@ public record ServerNurserySettings(
     public static ServerNurserySettings current() { return current; }
     public static void install(ServerNurserySettings value) { current = value; }
 
-    public record Breeding(int secondsPerEgg, int eggsPerHabitat, boolean allowDitto, int shinyOddsDenominator) {}
+    public record Breeding(int secondsPerEgg, int eggsPerHabitat, boolean allowDitto, int shinyOddsDenominator, int masudaRolls) {
+        public Breeding(int secondsPerEgg, int eggsPerHabitat, boolean allowDitto, int shinyOddsDenominator) {
+            this(secondsPerEgg, eggsPerHabitat, allowDitto, shinyOddsDenominator, 6);
+        }
+    }
     public record Incubation(int secondsPerPerfectIv, int minimumSeconds, int eggsPerNest) {
         public int durationSeconds(int totalIvs) {
             int sum = Math.clamp(totalIvs, 0, 186);
@@ -106,7 +110,8 @@ public record ServerNurserySettings(
                 new Breeding(breed.integer("secondsPerEgg", d.breeding.secondsPerEgg, 1, 86400),
                         breed.integer("eggsPerHabitat", d.breeding.eggsPerHabitat, 1, 64),
                         breed.bool("allowDitto", d.breeding.allowDitto),
-                        breed.integer("shinyOddsDenominator", d.breeding.shinyOddsDenominator, 1, 1000000)),
+                        breed.integer("shinyOddsDenominator", d.breeding.shinyOddsDenominator, 1, 1000000),
+                        breed.integer("masudaRolls", d.breeding.masudaRolls, 1, 64)),
                 new Incubation(nest.integer("secondsPerPerfectIv", d.incubation.secondsPerPerfectIv, 0, MAX_IV_SECONDS),
                         nest.integer("minimumSeconds", d.incubation.minimumSeconds, 1, MAX_INCUBATION_SECONDS),
                         nest.integer("eggsPerNest", d.incubation.eggsPerNest, 1, 4)),
@@ -177,7 +182,7 @@ public record ServerNurserySettings(
         blocks.add(configBlock("habitatUnlockCosts", gson.toJson(DEFAULT.costs),
                 "Prices for habitats II–IV, in order. Set a price to 0 to make it free."));
         blocks.add(configBlock("breeding", gson.toJson(DEFAULT.breeding),
-                "Egg production, storage limits, Ditto and shiny odds (1 in N)."));
+                "Egg timing, storage, Ditto, shiny odds (1 in N), Masuda rolls (1 disables)."));
         blocks.add(configBlock("incubation", gson.toJson(DEFAULT.incubation),
                 "Timing scales with total IVs, with a minimum. Nest capacity: 1–4 eggs."));
         blocks.add(configBlock("bonuses", gson.toJson(DEFAULT.bonuses),

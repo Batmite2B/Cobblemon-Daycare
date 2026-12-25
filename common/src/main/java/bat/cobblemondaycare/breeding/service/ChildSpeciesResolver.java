@@ -41,9 +41,22 @@ public final class ChildSpeciesResolver {
         SelectedParent selectedParent = selectRelevantParent(a, b, itemA, itemB);
         String baseSpeciesId = resolveParentBaseSpeciesId(selectedParent.parent().speciesId(), seed);
         String childSpeciesId = walkToBabySpecies(baseSpeciesId, this::resolvePreEvolutionSpeciesId);
+        SelectedParent formParent = selectedParent;
+        if (!selectedParent.item().matchesSuffix("everstone")) {
+            SelectedParent otherParent = selectedParent.parent() == a
+                ? new SelectedParent(b, itemB)
+                : new SelectedParent(a, itemA);
+            // A regional parent from the child's own evolutionary line can transmit
+            // its form with an Everstone, regardless of which parent sets the species.
+            if (!otherParent.parent().ditto()
+                && otherParent.item().matchesSuffix("everstone")
+                && childSpeciesId.equals(walkToBabySpecies(otherParent.parent().speciesId(), this::resolvePreEvolutionSpeciesId))) {
+                formParent = otherParent;
+            }
+        }
         String childFormId = resolveInheritedFormId(
-            selectedParent.parent().formId(),
-            selectedParent.item().matchesSuffix("everstone"),
+            formParent.parent().formId(),
+            formParent.item().matchesSuffix("everstone"),
             getChildFormNames(childSpeciesId),
             getStandardFormName(childSpeciesId)
         );
@@ -53,8 +66,8 @@ public final class ChildSpeciesResolver {
     String resolveParentBaseSpeciesId(String parentSpeciesId, long seed) {
         return switch (parentSpeciesId) {
             case MANAPHY -> PHIONE;
-            case ILLUMISE -> chooseSpecies(seed ^ 0x9E3779B97F4A7C15L, ILLUMISE, VOLBEAT);
-            case NIDORAN_F -> chooseSpecies(seed ^ 0xC6BC279692B5CC83L, NIDORAN_F, NIDORAN_M);
+            case ILLUMISE, VOLBEAT -> chooseSpecies(seed ^ 0x9E3779B97F4A7C15L, ILLUMISE, VOLBEAT);
+            case NIDORAN_F, NIDORAN_M, "cobblemon:nidorino", "cobblemon:nidoking" -> chooseSpecies(seed ^ 0xC6BC279692B5CC83L, NIDORAN_F, NIDORAN_M);
             default -> parentSpeciesId;
         };
     }

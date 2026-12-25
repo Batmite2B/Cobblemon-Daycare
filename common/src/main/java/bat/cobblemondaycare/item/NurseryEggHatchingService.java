@@ -82,7 +82,13 @@ public final class NurseryEggHatchingService {
         Pokemon pokemon = new Pokemon();
         pokemon.setUuid(hatchId);
         pokemon.setSpecies(species);
-        pokemon.setForm(resolveForm(species, eggData.childFormId()));
+        var hatchForm = resolveForm(species, eggData.childFormId());
+        if (hatchForm != species.getStandardForm() && !hatchForm.getAspects().isEmpty()) {
+            var aspects = new java.util.LinkedHashSet<>(pokemon.getForcedAspects());
+            aspects.addAll(hatchForm.getAspects());
+            pokemon.setForcedAspects(aspects);
+        }
+        pokemon.setForm(hatchForm);
         pokemon.setLevel(1);
         pokemon.initialize();
 

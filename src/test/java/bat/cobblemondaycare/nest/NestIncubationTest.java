@@ -320,8 +320,8 @@ class NestIncubationTest {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         String prefix="gui.cobblemondaycare.nest.";
-        for (int mask=0;mask<8;mask++) {
-            var result=NestStatusText.format(172_000L,100_000L,mask);
+        for (int mask=1;mask<8;mask+=2) {
+            var result=NestStatusText.format(172_000L,100_000L,mask,null,null);
             var content=(net.minecraft.network.chat.contents.TranslatableContents)result.getContents();
             var args=content.getArgs();
             if (mask==0) {

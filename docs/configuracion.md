@@ -4,8 +4,8 @@ Edita `config/cobblemondaycare.json` en el servidor o, si juegas solo, en tu ins
 
 Los archivos nuevos traen comentarios breves con `//` sobre cada sección. Cobblemon Daycare acepta tanto estos comentarios como JSON sin comentarios.
 
-- **Patios.** `habitatUnlockItem` acepta un ID de objeto registrado, como `minecraft:emerald`. El predeterminado es `cobblemon:relic_coin`. En `habitatUnlockCosts`, los patios II, III y IV cuestan 64, 128 y 192 respectivamente. El patio I ya está desbloqueado; un precio de 0 hace gratis el siguiente patio, sin saltarse el orden.
-- **Crianza.** `breeding` permite cambiar el tiempo por huevo (300 s), el cupo por patio (8), si se permite Ditto (sí) y la probabilidad shiny (1 entre 4096).
+- **Patios.** `habitatUnlockItem` acepta un ID de objeto registrado, como `minecraft:emerald`. El predeterminado es `cobblemon:relic_coin`. En `habitatUnlockCosts`, los patios II, III y IV cuestan 16, 32 y 64 respectivamente. El patio I ya está desbloqueado; un precio de 0 hace gratis el siguiente patio, sin saltarse el orden.
+- **Crianza.** `breeding` permite cambiar el tiempo por huevo (300 s), el cupo por patio (8), si se permite Ditto (sí) y la probabilidad shiny (1 entre 4096). `breeding.masudaRolls` establece el número de intentos para padres de entrenadores originales distintos (6 por defecto, de 1 a 64; 1 lo desactiva).
 - **Incubación.** `incubation` permite cambiar los segundos por cada 31 puntos de IV (180), el mínimo por huevo (60 s) y el cupo del nido (1 a 4, con 4 por defecto).
 - **Bonos.** `bonuses` permite editar el porcentaje de refugio, luz y cuidador (15%, 15% y 30%), la luz mínima (10), el radio del cuidador (16 bloques), y qué especies y habilidades cuentan. Un porcentaje de 0 desactiva ese bono.
 - **Tolvas.** `automation` permite desactivar por separado la salida de huevos de la terminal o la entrada al nido.
